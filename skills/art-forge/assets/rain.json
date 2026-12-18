@@ -1,0 +1,12 @@
+{
+  "width": 240, "height": 144, "scale": 5, "seed": 2771,
+  "background": ["#394772","#839ac0","#f3bbaa"],
+  "layers": [
+    {"type":"orb","x":0.69,"y":0.34,"radius":0.11,"color":"#ffeeaf"},
+    {"type":"ridge","profile":[0.46,0.59,0.44,0.38,0.48],"color":"#5a628b"},
+    {"type":"ridge","profile":[0.55,0.65,0.62,0.66,0.44],"trees":0.069,"color":"#313c66"},
+    {"type":"lake","x":0.69,"y":0.67,"color":["#9293a7","#4d5f83"],"light":"#eecca3"},
+    {"type":"ridge","profile":[0.58,0.89,1.1,1.13,0.97],"trees":0.14,"color":"#19233f"},
+    {"type":"rain","size":0.042,"count":430,"opacity":0.16,"color":"#c1dff2"}
+  ]
+}
