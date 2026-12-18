@@ -1,0 +1,74 @@
+{
+  "title": "Night Shift",
+  "bpm": 124,
+  "seed": 1124,
+  "room": {"mix": 0.22, "decay": 1.8, "predelay": 0.02},
+  "echo": {"mix": 0.13, "beats": 0.75, "feedback": 0.35, "tone": 0.45},
+  "master": {"loudness": -10, "glue": 0.3},
+  "patterns": {
+    "four": [0, 1, 2, 3],
+    "backbeat": [1, 3],
+    "offbeat": [0.5, 1.5, 2.5, 3.5],
+    "shuffle": [0, [0.25, "x", null, 0.5], [0.5, "x", null, 0.75], [0.75, "x", null, 0.5]],
+    "stab": [[0.5,"Am9@3",0.35],[1.75,"Am9@3",0.3],[3,"Am9@3",0.35],[4.5,"Fmaj9@2",0.35],[5.75,"Fmaj9@2",0.3],[7,"Fmaj9@2",0.35],
+             [8.5,"Dm9@3",0.35],[9.75,"Dm9@3",0.3],[11,"Dm9@3",0.35],[12.5,"Em7@3",0.35],[13.75,"Em7@3",0.3],[15,"Em7@3",0.35]],
+    "pads": [[0,"Am9@3",4],[4,"Fmaj9@2",4],[8,"Dm9@3",4],[12,"Em7@3",4]],
+    "bass": [[0.5,"A1",0.35],[1.5,"A1",0.35],[2.5,"A2",0.3],[3.5,"A1",0.35],[4.5,"F1",0.35],[5.5,"F1",0.35],[6.5,"F2",0.3],[7.5,"F1",0.35],
+             [8.5,"D2",0.35],[9.5,"D2",0.35],[10.5,"D2",0.3],[11.5,"A1",0.35],[12.5,"E2",0.35],[13.5,"E2",0.35],[14.5,"E1",0.3],[15.5,"G#1",0.35]],
+    "hook": [[0,"E5",0.5],[0.75,"C5",0.5],[1.5,"A4",0.75],[2.5,"C5",0.5],[3,"D5",0.75],[4.5,"C5",0.5],[5.25,"A4",0.5],[6,"G4",1.5],
+             [8,"E5",0.5],[8.75,"D5",0.5],[9.5,"C5",0.75],[10.5,"D5",0.5],[11,"F5",0.75],[12.5,"E5",0.5],[13.25,"D5",0.5],[14,"B4",1.75]]
+  },
+  "sections": {
+    "intro": {"beats": 32, "tracks": [
+      {"instrument":"kick","gain":0.65,"humanize":0,"notes":"four","repeat":8,"every":4},
+      {"instrument":"hat","gain":0.17,"pan":0.2,"notes":"offbeat","repeat":8,"every":4},
+      {"instrument":"shaker","gain":0.1,"pan":-0.25,"swing":{"amount":0.04,"grid":0.25},"notes":"shuffle","repeat":16,"every":1,"at":16},
+      {"instrument":"keys","gain":0.26,"voicing":"smooth","root":false,"duck":0.5,"highpass":200,"echo":0.6,"notes":"stab","repeat":2,"every":16,
+       "automate":{"lowpass":[[0,380],[32,1600]]}}
+    ]},
+    "groove": {"beats": 32, "tracks": [
+      {"instrument":"kick","gain":0.65,"humanize":0,"notes":"four","repeat":8,"every":4},
+      {"instrument":"clap","gain":0.3,"notes":"backbeat","repeat":8,"every":4},
+      {"instrument":"hat","gain":0.17,"pan":0.2,"notes":"offbeat","repeat":8,"every":4},
+      {"instrument":"shaker","gain":0.1,"pan":-0.25,"swing":{"amount":0.04,"grid":0.25},"notes":"shuffle","repeat":32,"every":1},
+      {"instrument":"bass","gain":0.36,"duck":0.6,"notes":"bass","repeat":2,"every":16},
+      {"instrument":"keys","gain":0.26,"voicing":"smooth","root":false,"duck":0.5,"highpass":200,"echo":0.6,"notes":"stab","repeat":2,"every":16,
+       "automate":{"lowpass":[[0,1600],[32,7000]]}},
+      {"instrument":"pluck","gain":0.2,"pan":0.15,"echo":1,"duck":0.3,"notes":"hook","at":16},
+      {"instrument":"crash","gain":0.16,"notes":[0]}
+    ]},
+    "break": {"beats": 16, "tracks": [
+      {"instrument":"pad","gain":0.2,"voicing":"smooth","highpass":150,"notes":"pads"},
+      {"instrument":"bell","gain":0.14,"pan":-0.2,"echo":1,"room":1.3,"notes":"hook","transpose":12,
+       "automate":{"gain":[[0,0.6],[12,1]]}},
+      {"instrument":"rise","gain":0.26,"notes":[[8,"x",8]]},
+      {"instrument":"snare","gain":0.2,"room":0.6,"notes":[[12,"x",null,0.3],[12.5,"x",null,0.35],[13,"x",null,0.4],[13.5,"x",null,0.45],
+        [14,"x",null,0.5],[14.25,"x",null,0.55],[14.5,"x",null,0.6],[14.75,"x",null,0.65],
+        [15,"x",null,0.7],[15.125,"x",null,0.75],[15.25,"x",null,0.8],[15.375,"x",null,0.85],[15.5,"x",null,0.9],[15.625,"x",null,0.95]]}
+    ]},
+    "drop": {"beats": 32, "tracks": [
+      {"instrument":"kick","gain":0.68,"humanize":0,"notes":"four","repeat":8,"every":4},
+      {"instrument":"clap","gain":0.32,"notes":"backbeat","repeat":8,"every":4},
+      {"instrument":"openhat","gain":0.12,"pan":0.2,"notes":"offbeat","repeat":8,"every":4},
+      {"instrument":"shaker","gain":0.11,"pan":-0.25,"swing":{"amount":0.04,"grid":0.25},"notes":"shuffle","repeat":32,"every":1},
+      {"instrument":"ride","gain":0.08,"pan":0.35,"notes":"four","repeat":8,"every":4},
+      {"instrument":"bass","gain":0.38,"duck":0.6,"notes":"bass","repeat":2,"every":16},
+      {"instrument":"keys","gain":0.27,"voicing":"smooth","root":false,"duck":0.5,"highpass":200,"echo":0.6,"notes":"stab","repeat":2,"every":16},
+      {"instrument":"pad","gain":0.14,"voicing":"smooth","root":false,"duck":0.7,"highpass":250,"notes":"pads","repeat":2,"every":16},
+      {"instrument":"pluck","gain":0.2,"pan":0.15,"echo":1,"duck":0.3,"notes":"hook","repeat":2,"every":16},
+      {"instrument":"pluck","gain":0.12,"pan":-0.3,"echo":1,"duck":0.3,"notes":"hook","transpose":12,"at":16},
+      {"instrument":"crash","gain":0.2,"notes":[0]}
+    ]},
+    "outro": {"beats": 16, "tracks": [
+      {"instrument":"kick","gain":0.65,"humanize":0,"notes":"four","repeat":4,"every":4},
+      {"instrument":"hat","gain":0.17,"pan":0.2,"notes":"offbeat","repeat":4,"every":4},
+      {"instrument":"keys","gain":0.26,"voicing":"smooth","root":false,"duck":0.5,"highpass":200,"echo":0.6,"notes":"stab",
+       "automate":{"lowpass":[[0,6000],[16,350]]}},
+      {"instrument":"keys","gain":0.22,"voicing":"smooth","root":false,"notes":[[16,"Am9@3",3]],"room":1.4}
+    ]}
+  },
+  "form": ["intro", "groove", "break", "drop", "outro"],
+  "tracks": [
+    {"instrument":"wind","gain":0.11,"notes":[[0,"x",32]]}
+  ]
+}
