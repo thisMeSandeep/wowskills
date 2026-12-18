@@ -1,0 +1,19 @@
+{
+  "title": "Mistwood", "notes": "Cool morning forest; atmospheric depth from haze bands between five ridges.",
+  "width": 1600, "height": 1000, "seed": 2207, "grain": 0.12, "interpolate": "oklab",
+  "background": ["#c9d6d3", "#e9ebe0", "#f4e8d2"],
+  "layers": [
+    {"type": "glow", "name": "sun haze", "x": 0.7, "y": 0.3, "radius": 0.6, "falloff": 1.6, "color": "#fff3d6", "opacity": 0.5},
+    {"type": "orb", "name": "pale sun", "x": 0.7, "y": 0.3, "radius": 0.05, "color": "#fffdf7"},
+    {"type": "clouds", "name": "high cloud", "y": 0.2, "height": 0.2, "cover": 0.45, "scale": 0.3, "stretch": 4, "softness": 0.5, "color": ["#ffffff", "#dfe4e0"], "opacity": 0.8},
+    {"type": "ridge", "name": "far range", "profile": [0.45, 0.4, 0.47, 0.36, 0.44, 0.5], "roughness": 0.06, "color": "#a9bcb9", "trees": 0.02},
+    {"type": "haze", "name": "far mist", "y": 0.52, "height": 0.16, "wisps": 0.4, "color": "#e6ebe4", "opacity": 0.85},
+    {"type": "ridge", "name": "mid range", "profile": [0.55, 0.5, 0.58, 0.52, 0.49, 0.56], "roughness": 0.05, "color": "#839e9c", "trees": 0.035},
+    {"type": "haze", "name": "mid mist", "y": 0.62, "height": 0.16, "wisps": 0.5, "color": "#dfe6df", "opacity": 0.8},
+    {"type": "ridge", "name": "near range", "profile": [0.62, 0.66, 0.6, 0.67, 0.64], "roughness": 0.04, "color": "#5d7e7e", "trees": 0.06, "forest": "round"},
+    {"type": "haze", "name": "valley fog", "y": 0.74, "height": 0.14, "wisps": 0.7, "scale": 0.15, "color": "#d6e0da", "opacity": 0.75},
+    {"type": "ridge", "name": "foreground", "profile": [0.78, 0.86, 0.92, 0.88, 0.8], "roughness": 0.03, "color": "#2f4b4f", "trees": 0.13},
+    {"type": "ridge", "name": "frame trees", "profile": [0.86, 1.1, 1.2, 1.15, 0.92], "roughness": 0.02, "color": "#1b2d33", "trees": 0.26},
+    {"type": "birds", "name": "flock", "count": 5, "x": 0.38, "y": 0.27, "size": 0.016, "spread": 0.12, "color": "#4a5f60"}
+  ]
+}

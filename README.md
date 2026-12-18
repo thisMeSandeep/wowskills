@@ -5,7 +5,7 @@ A collection of portable agent skills. Each folder under `skills/` is independen
 | Skill | What it makes | Runtime |
 | --- | --- | --- |
 | [Music Forge](skills/music-forge/SKILL.md) | Original instrumental music, editable JSON scores and stereo WAVs | Node.js 18+ with no third-party modules |
-| [Art Forge](skills/art-forge/SKILL.md) | Procedural illustrations, editable JSON scenes and PNGs | Node.js 18+ with no third-party modules |
+| [Art Forge](skills/art-forge/SKILL.md) | Procedural illustrations, posters, wallpapers and pixel art as editable JSON scenes and PNGs | Node.js 18+ with no third-party modules |
 
 ## Install
 
@@ -34,15 +34,17 @@ Rendering uses local synthesis and works offline. No API keys, subscriptions or 
 
 ## Make art
 
+![Art Forge examples](demos/art-forge/contact-sheet.png)
+
 Ask your agent to use Art Forge. For example, “Create a wide illustrated mountain lake with a coral sun, a tiny sailboat and misty teal pines. Give me the PNG and editable scene.”
 
 Render an example from the repository root with Node.js alone.
 
 ```sh
-node skills/art-forge/scripts/render.mjs skills/art-forge/assets/stillwater.json lake.png
+node skills/art-forge/scripts/render.mjs skills/art-forge/assets/harbor.json harbor.png
 ```
 
-See the [scene format](skills/art-forge/references/scene.md) for colors, composition, layers and seeds. Render images and audio separately to pair an original cover with a track.
+The renderer offers 16 layer types: shapes, ridges with forests, reflecting lakes, city skylines, glow, haze, clouds, stars and patterns. It also supports gradients, blend modes, clipping, transparency, palette reduction and composition warnings. `inspect.mjs`, `variants.mjs` and `palette.mjs` help review renders, compare seeds and work with colour. See the [scene format](skills/art-forge/references/scene.md) and the other guides in `skills/art-forge/references/`. Rendered examples are in [demos/art-forge](demos/art-forge). Render images and audio separately to pair an original cover with a track.
 
 ## Add a skill
 

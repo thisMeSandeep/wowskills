@@ -1,0 +1,29 @@
+{
+  "title": "Harbor",
+  "notes": "Night city over still water; moon left of centre, lit windows, mist on the waterline.",
+  "width": 1600,
+  "height": 1000,
+  "seed": 5150,
+  "grain": 0.16,
+  "vignette": 0.35,
+  "background": ["#0a1026", "#1d2a55", "#4a3f6e", "#a9677a"],
+  "layers": [
+    {"type": "stars", "name": "sky stars", "count": 700, "size": 0.0025, "color": "#f4e9d8", "fade": [1, 0], "frame": "canvas"},
+    {"type": "glow", "name": "moon halo", "x": 0.33, "y": 0.27, "radius": 0.42, "falloff": 2.4, "color": ["#ffe7c2", "#c48aa0"], "opacity": 0.55},
+    {"type": "orb", "name": "moon", "x": 0.33, "y": 0.27, "radius": 0.085, "color": ["#fff6e3", "#f3d3b0"]},
+    {"type": "clouds", "name": "high cloud", "y": 0.38, "height": 0.2, "cover": 0.55, "scale": 0.22, "stretch": 5, "color": ["#b88aa3", "#5a4a78"], "opacity": 0.7},
+    {"type": "skyline", "name": "far towers", "y": 0.66, "height": 0.27, "width": 0.05, "variety": 0.7, "color": "#3a3566", "windows": 0.12, "light": "#c9a7c9"},
+    {"type": "haze", "name": "city haze", "y": 0.64, "height": 0.12, "color": "#8d6a8c", "opacity": 0.6},
+    {"type": "skyline", "name": "near towers", "y": 0.66, "height": 0.2, "width": 0.075, "variety": 0.5, "color": ["#1b1a3a", "#120f26"], "windows": 0.3, "light": "#ffd58a"},
+    {"type": "lake", "name": "harbour water", "y": 0.66, "x": 0.33, "light": "#ffe3b8", "color": ["#2c2a52", "#121433", "#090b1f"], "reflect": 0.55, "ripple": 0.6},
+    {"type": "haze", "name": "waterline mist", "y": 0.665, "height": 0.05, "wisps": 0.6, "color": "#a77e9a", "opacity": 0.45},
+    {"type": "polygon", "name": "pier", "points": [[0.62, 0.79], [1.02, 0.75], [1.02, 0.79], [0.62, 0.805]], "color": "#07081a"},
+    {"type": "line", "name": "pier posts", "points": [[0.66, 0.79], [0.66, 0.86]], "size": 0.006, "color": "#07081a"},
+    {"type": "line", "points": [[0.76, 0.78], [0.76, 0.87]], "size": 0.006, "color": "#07081a"},
+    {"type": "line", "points": [[0.87, 0.77], [0.87, 0.88]], "size": 0.007, "color": "#07081a"},
+    {"type": "line", "points": [[0.97, 0.76], [0.97, 0.9]], "size": 0.007, "color": "#07081a"},
+    {"type": "glow", "name": "lamp", "x": 0.8, "y": 0.715, "radius": 0.05, "color": "#ffcf7a", "opacity": 0.8},
+    {"type": "line", "name": "lamp post", "points": [[0.8, 0.72], [0.8, 0.775]], "size": 0.004, "color": "#07081a"},
+    {"type": "orb", "name": "lamp bulb", "x": 0.8, "y": 0.715, "radius": 0.006, "color": "#fff1c9"}
+  ]
+}

@@ -5,7 +5,7 @@
     {"type":"stars","color":"#ffebc1","count":1450,"size":0.003},
     {"type":"orb","x":0.51,"y":0.41,"radius":0.388,"color":["#fce6ab","#ef744b","#6e3754","#302445"]},
     {"type":"orb","x":0.4,"y":0.46,"radius":0.357,"color":["#321c3d","#130e29"]},
-    {"type":"orb","x":0.17,"y":0.234,"radius":0.044,"color":["#f7ead1","#d98b6f"]},
+    {"type":"orb","x":0.15,"y":0.17,"radius":0.044,"color":["#f7ead1","#d98b6f"]},
     {"type":"waves","y":0.692,"size":0.0024,"amplitude":0.079,"cycles":1.35,"count":53,"gap":0.0103,"color":["#fad893","#f07061","#63324f"]},
     {"type":"ridge","profile":[0.8,0.895,0.93,0.84,0.77],"color":"#100f21","roughness":0.095}
   ]

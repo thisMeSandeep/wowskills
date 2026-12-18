@@ -1,28 +1,52 @@
 ---
 name: art-forge
-description: Create original procedural artwork offline from a brief, including illustrated landscapes, grainy album covers, space posters, abstract patterns, pixel art and wallpapers. Use for deterministic PNG generation and revisions from editable JSON scenes with Node.js. Best for stylized graphics, not photographic retouching.
+description: Create original procedural artwork offline from a brief, including illustrated landscapes, night cities, grainy and risograph-style posters, synthwave, geometric Bauhaus prints, space art, misty forests, abstract patterns, pixel art, wallpapers and album covers. Use for deterministic PNG generation and revisions from editable JSON scenes with Node.js, including transparent PNGs. Best for stylized graphics, not photographic retouching or lettering.
 ---
 
 # Art Forge
 
-Translate the brief into an original layered composition. Use the bundled Node.js 18+ renderer. It runs offline using built-in modules, with no browser, fonts, API keys or downloads.
+Design the picture yourself, then render it with the bundled renderer. It runs offline on Node.js 18+ using only built-in modules: no browser, fonts, npm install, API keys or downloads.
 
-1. Infer missing art direction from the intended use. Decide on the aspect ratio, main silhouette, negative space, palette and texture. Keep subjects away from important crop edges. For covers with future typography, reserve a quiet area. The supplied renderer draws shapes and textures without a lettering engine.
-2. Read [scene syntax](references/scene.md). Choose a sample below if it helps. Author a new JSON file in the user's output folder. For a revision, preserve the original seed and unchanged layers. Write outputs outside the installed skill.
-3. Resolve SKILL_DIR to the directory containing this file. Render from the user's workspace, replacing the example paths with real paths. Quote paths containing spaces.
+The renderer draws smooth-edged shapes with gradients, blend modes, clipping and fades. It has 16 layer types:
+
+- **Shapes:** orb, ellipse, rect, polygon, line
+- **Landscape:** ridge with pine or broadleaf forests, lake with reflections, skyline with lit windows
+- **Atmosphere:** glow, haze, clouds, stars, rain, birds
+- **Patterns:** waves, pattern (stripes, dots, grid, checker, rings, halftone)
+
+It finishes with grain, vignette and palette reduction with dithering, and it reports composition problems as warnings. It draws no text.
+
+## Workflow
+
+1. **Plan.** Turn the brief into decisions: the use and size, the focal point, the mood and time of day, the style, the planes from far to near, and any area kept quiet for text. Fill in what the brief leaves out, using [the composition guide](references/composition.md) (sizes, value structure, placement, tangents, review loop). Then open the matching card in [styles](references/styles.md), colours in [palettes](references/palettes.md), and ready-made subjects in [recipes](references/recipes.md).
+2. **Write the scene.** Read [the scene format](references/scene.md) for exact syntax. Write a new JSON file in the user's output folder, never inside the skill folder. Start from an example below if one fits. Use a small local script to generate repeated geometry, and keep the JSON it produces. For a revision, keep the seed and change only the requested layers.
+3. **Render.** Resolve SKILL_DIR to the directory containing this file. Quote paths that contain spaces.
 
 ```sh
-node "SKILL_DIR/scripts/render.mjs" "scene.json" "art.png"
+node "SKILL_DIR/scripts/render.mjs" scene.json art.png
 ```
 
-4. Check the reported dimensions. Inspect the image at thumbnail and full size if you can. Check contrast between adjacent silhouettes, the placement of light and reflection, cropped subjects and accidental tangencies. Change the relevant layer and render again as needed. Use a new output name or `--force` for your own disposable drafts.
-5. Return the PNG and editable scene, stating any material assumptions or unverified visual checks. For a series, keep a consistent palette and framing. Vary compositions deliberately. Reproducing an image requires the same scene, seed, dimensions and renderer.
+4. **Review.** Treat every entry in the report's `warnings` as a visible flaw: fix it, or state why it is intended. Then look at the image:
+   - `node "SKILL_DIR/scripts/inspect.mjs" view art.png thumb.png --size 256` checks that it reads as a thumbnail.
+   - `--crop x0,y0,x1,y1` zooms in on the focal point and on edges.
+   - `--grid thirds` checks placement.
+   - `inspect.mjs stats art.png` gives the value range and where the brightest area sits.
+   - `scripts/variants.mjs scene.json sheet.png --count 6 [--layer N]` compares seeds when random structure matters.
+   - `scripts/palette.mjs` gives perceptual ramps, contrast checks and palette extraction.
+
+   Revise and render again. Use a new output name or `--force` for your own drafts; existing files are never overwritten otherwise.
+5. **Deliver** the PNG and the editable scene. State any assumptions, and any visual check you could not make. For a series, keep the palette, framing and light direction shared, and vary the composition deliberately. A reproduction needs the same scene, seed, size and renderer.
 
 ## Examples
 
-- [Ember](assets/ember.json) — square print with layered ridges, birds and a pine forest.
-- [Stillwater](assets/stillwater.json) — wide mountain lake with reflected sunlight and a sailboat built from polygons.
-- [Transit](assets/transit.json) — portrait space poster with overlapping discs and flowing curves.
-- [Rain](assets/rain.json) — low-resolution scene enlarged with integer scaling.
+Each one renders directly with the command above.
 
-For subjects beyond the examples, construct silhouettes from polygons and lines. Generate repeated shapes or curves with a small local script that emits plain scene JSON. Keep the resulting JSON so another agent can reproduce the work directly.
+- [Ember](assets/ember.json): a square print of layered ridges, pine forests, birds and a big sun.
+- [Stillwater](assets/stillwater.json): a wide mountain lake with mirrored reflections and a polygon sailboat.
+- [Mistwood](assets/mistwood.json): a misty morning forest with haze between five ridges and broadleaf trees.
+- [Harbor](assets/harbor.json): a night city of two skyline rows with lit windows, a moon halo and a reflecting harbour.
+- [Retro](assets/retro.json): a synthwave sun cut into stripes over a neon perspective grid generated by script.
+- [Bauhaus](assets/bauhaus.json): a geometric poster with arcs, wedges, rings, clipped stripes and a reserved title band.
+- [Ringed](assets/ringed.json): a space poster with a ringed planet split into front and back arcs, a Milky Way, a nebula and a cut crescent.
+- [Transit](assets/transit.json): an abstract eclipse with flowing wave lines.
+- [Rain](assets/rain.json): low-resolution pixel art enlarged with `scale`.

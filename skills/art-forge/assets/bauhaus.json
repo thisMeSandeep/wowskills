@@ -1,0 +1,19 @@
+{
+  "title": "Bauhaus", "notes": "Geometric poster on a modular grid; top band kept quiet for a title.",
+  "width": 1200, "height": 1600, "seed": 1919, "grain": 0.14,
+  "background": "#efe6d2",
+  "reserve": [0.08, 0.04, 0.92, 0.17],
+  "layers": [
+    {"type": "rect", "name": "navy block", "x": 0.08, "y": 0.2, "w": 0.52, "h": 0.39, "color": "#1f2f4a"},
+    {"type": "orb", "name": "red half-sun", "x": 0.6, "y": 0.59, "radius": 0.32, "arc": [180, 360], "color": "#d6452f"},
+    {"type": "pattern", "name": "sun stripes", "pattern": "stripes", "spacing": 0.04, "fill": 0.18, "color": "#efe6d2", "area": [0.33, 0.33, 0.87, 0.59], "clip": {"type": "orb", "x": 0.6, "y": 0.59, "radius": 0.32}, "cut": {"type": "rect", "x": 0.2, "y": 0.2, "w": 0.4, "h": 0.4}},
+    {"type": "orb", "name": "ochre quarter", "x": 0.08, "y": 0.92, "radius": 0.44, "arc": [270, 360], "wedge": true, "color": "#e5a836"},
+    {"type": "rect", "name": "black bar", "x": 0.08, "y": 0.62, "w": 0.84, "h": 0.022, "color": "#191919"},
+    {"type": "orb", "name": "small disc", "x": 0.79, "y": 0.255, "radius": 0.065, "color": "#191919"},
+    {"type": "orb", "name": "ring", "x": 0.79, "y": 0.255, "radius": 0.11, "stroke": 0.008, "color": "#191919"},
+    {"type": "pattern", "name": "dot field", "pattern": "dots", "spacing": 0.03, "fill": 0.32, "color": "#1f2f4a", "area": [0.6, 0.68, 0.92, 0.92]},
+    {"type": "rect", "name": "teal slab", "x": 0.6, "y": 0.68, "w": 0.16, "h": 0.24, "color": "#2f7f7a"},
+    {"type": "line", "name": "diagonal", "points": [[0.08, 0.96], [0.92, 0.66]], "size": 0.006, "color": "#191919"},
+    {"type": "ellipse", "name": "tilted lens", "x": 0.31, "y": 0.4, "rx": 0.12, "ry": 0.045, "rotate": -30, "color": "#efe6d2"}
+  ]
+}
