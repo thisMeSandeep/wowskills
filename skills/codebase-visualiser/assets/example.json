@@ -1,0 +1,506 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "Codebase Visualiser",
+    "question": "How does a repository become a map?",
+    "summary": "An agent surveys a repository, writes a graph with quoted evidence, and builds a page from it once the quotes check out.",
+    "coverage": "All five scripts were read. The viewer is shown as a single node.",
+    "omitted": [
+      "Functions inside template.html"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "repo",
+      "label": "Repository under study",
+      "kind": "external",
+      "summary": "The codebase being mapped. It is only read, never run or changed."
+    },
+    {
+      "id": "graph",
+      "label": "graph.json",
+      "kind": "store",
+      "summary": "The map as data: nodes, edges, flows and views, each with quoted evidence.",
+      "role": "Written by the agent. Everything downstream checks or displays it."
+    },
+    {
+      "id": "page",
+      "label": "map.html",
+      "kind": "store",
+      "summary": "The finished page, with the data and viewer in one file."
+    },
+    {
+      "id": "survey",
+      "label": "Survey",
+      "kind": "module",
+      "summary": "Finds structure and leads without loading the repository into context."
+    },
+    {
+      "id": "scan",
+      "label": "scan.mjs",
+      "kind": "file",
+      "parent": "survey",
+      "summary": "Command line survey: overview, dependencies, outlines and runtime seams.",
+      "file": "scripts/scan.mjs",
+      "entry": true,
+      "members": [
+        {
+          "name": "loadRepo",
+          "text": "export function loadRepo(root, include = []) {",
+          "summary": "Lists files through git or a directory walk, and skips generated ones.",
+          "line": 19
+        },
+        {
+          "name": "importGraph",
+          "text": "export function importGraph(repo) {",
+          "line": 63
+        },
+        {
+          "name": "cycles",
+          "text": "export function cycles(edges) {",
+          "line": 77
+        }
+      ]
+    },
+    {
+      "id": "languages",
+      "label": "languages.mjs",
+      "kind": "file",
+      "parent": "survey",
+      "summary": "Patterns for imports, symbols and runtime seams in each language.",
+      "file": "scripts/languages.mjs",
+      "role": "The place to add a language.",
+      "members": [
+        {
+          "name": "extractImports",
+          "text": "export function extractImports(file, source) {",
+          "line": 40
+        },
+        {
+          "name": "createResolver",
+          "text": "export function createResolver(files, read) {",
+          "line": 96
+        },
+        {
+          "name": "SEAMS",
+          "text": "export const SEAMS = {",
+          "line": 250
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "label": "Verify",
+      "kind": "module",
+      "summary": "Confirms that the map follows the format and matches the source."
+    },
+    {
+      "id": "check",
+      "label": "check.mjs",
+      "kind": "file",
+      "parent": "verify",
+      "summary": "Reports errors, warnings and missing imports, and repairs line numbers.",
+      "file": "scripts/check.mjs",
+      "entry": true
+    },
+    {
+      "id": "rules",
+      "label": "graph.mjs",
+      "kind": "file",
+      "parent": "verify",
+      "summary": "The format rules and source checks shared by check.mjs and build.mjs.",
+      "file": "scripts/graph.mjs"
+    },
+    {
+      "id": "structure",
+      "label": "checkStructure",
+      "kind": "function",
+      "parent": "rules",
+      "summary": "Checks fields, references, nesting and view size.",
+      "file": "scripts/graph.mjs",
+      "text": "export function checkStructure(g) {",
+      "line": 32
+    },
+    {
+      "id": "source",
+      "label": "checkSource",
+      "kind": "function",
+      "parent": "rules",
+      "summary": "Looks for every quoted fragment in the file it cites.",
+      "file": "scripts/graph.mjs",
+      "text": "export function checkSource(g, root, { fix = false } = {}) {",
+      "line": 150
+    },
+    {
+      "id": "imports",
+      "label": "checkImports",
+      "kind": "function",
+      "parent": "rules",
+      "summary": "Lists imports between mapped files that the map leaves out.",
+      "file": "scripts/graph.mjs",
+      "text": "export function checkImports(g, root) {",
+      "line": 201
+    },
+    {
+      "id": "output",
+      "label": "Build",
+      "kind": "module",
+      "summary": "Combines a verified map with the viewer."
+    },
+    {
+      "id": "build",
+      "label": "build.mjs",
+      "kind": "file",
+      "parent": "output",
+      "summary": "Verifies the map again, adds source snippets and writes the page.",
+      "file": "scripts/build.mjs",
+      "entry": true
+    },
+    {
+      "id": "template",
+      "label": "template.html",
+      "kind": "file",
+      "parent": "output",
+      "summary": "The viewer: layout, navigation, search, details and flow playback.",
+      "file": "assets/template.html"
+    }
+  ],
+  "edges": [
+    {
+      "from": "scan",
+      "to": "repo",
+      "type": "reads",
+      "label": "lists and reads files",
+      "evidence": [
+        {
+          "file": "scripts/scan.mjs",
+          "text": "t = fs.readFileSync(path.join(root, f), 'utf8');",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "from": "scan",
+      "to": "languages",
+      "type": "calls",
+      "label": "parse and resolve",
+      "evidence": [
+        {
+          "file": "scripts/scan.mjs",
+          "text": "const resolve = createResolver(repo.files, repo.read), edges = []",
+          "line": 64
+        }
+      ]
+    },
+    {
+      "from": "check",
+      "to": "structure",
+      "type": "calls",
+      "label": "format first",
+      "evidence": [
+        {
+          "file": "scripts/check.mjs",
+          "text": "let { errors, warnings } = checkStructure(g)",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "from": "check",
+      "to": "source",
+      "type": "calls",
+      "label": "then the quotes",
+      "evidence": [
+        {
+          "file": "scripts/check.mjs",
+          "text": "const s = checkSource(g, root, { fix: flags.has('--fix') });",
+          "line": 25
+        }
+      ]
+    },
+    {
+      "from": "check",
+      "to": "imports",
+      "type": "calls",
+      "label": "then coverage",
+      "evidence": [
+        {
+          "file": "scripts/check.mjs",
+          "text": "missing = checkImports(g, root);",
+          "line": 26
+        }
+      ]
+    },
+    {
+      "from": "check",
+      "to": "graph",
+      "type": "writes",
+      "label": "repaired lines",
+      "evidence": [
+        {
+          "file": "scripts/check.mjs",
+          "text": "if (fixed.length) fs.writeFileSync(pos[0],",
+          "line": 27
+        }
+      ]
+    },
+    {
+      "from": "source",
+      "to": "repo",
+      "type": "reads",
+      "label": "cited files",
+      "evidence": [
+        {
+          "file": "scripts/graph.mjs",
+          "text": "lines: fs.readFileSync(real, 'utf8').split('\\n')",
+          "line": 160
+        }
+      ]
+    },
+    {
+      "from": "imports",
+      "to": "scan",
+      "type": "calls",
+      "label": "file list",
+      "evidence": [
+        {
+          "file": "scripts/graph.mjs",
+          "text": "const repo = loadRepo(root),",
+          "line": 206
+        }
+      ]
+    },
+    {
+      "from": "imports",
+      "to": "languages",
+      "type": "calls",
+      "label": "import patterns",
+      "evidence": [
+        {
+          "file": "scripts/graph.mjs",
+          "text": "for (const imp of extractImports(from, repo.read(from)))",
+          "line": 211
+        }
+      ]
+    },
+    {
+      "from": "build",
+      "to": "graph",
+      "type": "reads",
+      "label": "loads the map",
+      "evidence": [
+        {
+          "file": "scripts/build.mjs",
+          "text": "const g = JSON.parse(fs.readFileSync(input, 'utf8')), s = checkStructure(g);",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "from": "build",
+      "to": "structure",
+      "type": "calls",
+      "label": "format",
+      "evidence": [
+        {
+          "file": "scripts/build.mjs",
+          "text": "s = checkStructure(g);",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "from": "build",
+      "to": "source",
+      "type": "calls",
+      "label": "quotes",
+      "evidence": [
+        {
+          "file": "scripts/build.mjs",
+          "text": "s.errors.push(...checkSource(g, root).errors);",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "from": "build",
+      "to": "repo",
+      "type": "reads",
+      "label": "source snippets",
+      "evidence": [
+        {
+          "file": "scripts/build.mjs",
+          "text": "fs.readFileSync(`${root}/${file}`, 'utf8').split('\\n')",
+          "line": 16
+        }
+      ]
+    },
+    {
+      "from": "build",
+      "to": "template",
+      "type": "reads",
+      "label": "viewer",
+      "evidence": [
+        {
+          "file": "scripts/build.mjs",
+          "text": "new URL('../assets/template.html', import.meta.url)",
+          "line": 51
+        }
+      ]
+    },
+    {
+      "from": "build",
+      "to": "page",
+      "type": "writes",
+      "label": "one file",
+      "evidence": [
+        {
+          "file": "scripts/build.mjs",
+          "text": "fs.writeFileSync(output, html,",
+          "line": 52
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "build-page",
+      "title": "Building a page",
+      "summary": "What build.mjs does.",
+      "steps": [
+        {
+          "from": "build",
+          "to": "graph",
+          "type": "reads",
+          "label": "Load the map",
+          "phase": "Verify",
+          "evidence": [
+            {
+              "file": "scripts/build.mjs",
+              "text": "const g = JSON.parse(fs.readFileSync(input, 'utf8'))",
+              "line": 38
+            }
+          ]
+        },
+        {
+          "from": "build",
+          "to": "structure",
+          "type": "calls",
+          "label": "Check the format",
+          "phase": "Verify",
+          "evidence": [
+            {
+              "file": "scripts/build.mjs",
+              "text": "s = checkStructure(g);",
+              "line": 38
+            }
+          ]
+        },
+        {
+          "from": "build",
+          "to": "source",
+          "type": "calls",
+          "label": "Check every quote",
+          "phase": "Verify",
+          "when": "the format is valid",
+          "detail": "Any error stops the build, so no page is written from a map that fails.",
+          "evidence": [
+            {
+              "file": "scripts/build.mjs",
+              "text": "if (!s.errors.length) s.errors.push(...checkSource(g, root).errors);",
+              "line": 39
+            }
+          ]
+        },
+        {
+          "from": "source",
+          "to": "repo",
+          "type": "reads",
+          "label": "Read the cited files",
+          "phase": "Verify",
+          "evidence": [
+            {
+              "file": "scripts/graph.mjs",
+              "text": "lines: fs.readFileSync(real, 'utf8').split('\\n')",
+              "line": 160
+            }
+          ]
+        },
+        {
+          "from": "build",
+          "to": "repo",
+          "type": "reads",
+          "label": "Copy lines around each citation",
+          "phase": "Write",
+          "when": "--no-source is not set",
+          "evidence": [
+            {
+              "file": "scripts/build.mjs",
+              "text": "if (!flags.has('--no-source')) data.snippets = snippets(g, root);",
+              "line": 43
+            }
+          ]
+        },
+        {
+          "from": "build",
+          "to": "template",
+          "type": "reads",
+          "label": "Load the viewer",
+          "phase": "Write",
+          "evidence": [
+            {
+              "file": "scripts/build.mjs",
+              "text": "new URL('../assets/template.html', import.meta.url)",
+              "line": 51
+            }
+          ]
+        },
+        {
+          "from": "build",
+          "to": "page",
+          "type": "writes",
+          "label": "Write the page",
+          "phase": "Write",
+          "data": "viewer + graph",
+          "evidence": [
+            {
+              "file": "scripts/build.mjs",
+              "text": "fs.writeFileSync(output, html,",
+              "line": 52
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "overview",
+      "title": "The three stages",
+      "model": "graph",
+      "description": "Survey, verify and build. Expand a stage to see its scripts."
+    },
+    {
+      "id": "files",
+      "title": "Scripts and calls",
+      "model": "graph",
+      "only": [
+        "survey",
+        "verify",
+        "output"
+      ],
+      "expand": [
+        "survey",
+        "verify",
+        "output"
+      ],
+      "description": "How the scripts depend on each other."
+    },
+    {
+      "id": "sequence",
+      "title": "Building a page, in order",
+      "model": "sequence",
+      "flow": "build-page"
+    }
+  ]
+}

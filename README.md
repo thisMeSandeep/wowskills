@@ -6,6 +6,8 @@ A collection of portable agent skills. Each folder under `skills/` is independen
 | --- | --- | --- |
 | [Music Forge](skills/music-forge/SKILL.md) | Original instrumental music, editable JSON scores and stereo WAVs | Node.js 18+ with no third-party modules |
 | [Art Forge](skills/art-forge/SKILL.md) | Procedural illustrations, posters, wallpapers and pixel art as editable JSON scenes and PNGs | Node.js 18+ with no third-party modules |
+| [Teach Me](skills/teach-me/SKILL.md) | A conversational Markdown lesson with diagrams in plain English | No extra tools required |
+| [Codebase Visualiser](skills/codebase-visualiser/SKILL.md) | An interactive map of a codebase in one HTML file, with source evidence for its relationships | Node.js 18+ with no third-party modules |
 
 ## Install
 
@@ -15,6 +17,8 @@ List the available skills, install one skill, or select the entire collection.
 npx skills add thisMeSandeep/wowskills --list
 npx skills add thisMeSandeep/wowskills --skill music-forge
 npx skills add thisMeSandeep/wowskills --skill art-forge
+npx skills add thisMeSandeep/wowskills --skill teach-me
+npx skills add thisMeSandeep/wowskills --skill codebase-visualiser
 npx skills add thisMeSandeep/wowskills --skill '*'
 ```
 
@@ -45,6 +49,20 @@ node skills/art-forge/scripts/render.mjs skills/art-forge/assets/harbor.json har
 ```
 
 The renderer offers 16 layer types: shapes, ridges with forests, reflecting lakes, city skylines, glow, haze, clouds, stars and patterns. It also supports gradients, blend modes, clipping, transparency, palette reduction and composition warnings. `inspect.mjs`, `variants.mjs` and `palette.mjs` help review renders, compare seeds and work with colour. See the [scene format](skills/art-forge/references/scene.md) and the other guides in `skills/art-forge/references/`. Rendered examples are in [demos/art-forge](demos/art-forge). Render images and audio separately to pair an original cover with a track.
+
+## Learn a topic
+
+Try `$teach-me how binary search works` or `$teach-me why a live score changes without refreshing the page. Save it to notes/live-scores.md`.
+
+Teach Me explains a topic from first principles in plain, conversational English. The agent chooses a structure that fits the topic and includes a diagram. If you leave out the path, it saves a Markdown file in your existing notes folder or the current directory. See the [sample lesson on average wait times](skills/teach-me/references/average-wait.md).
+
+## Map a codebase
+
+Ask your agent to use Codebase Visualiser. For example, “Map this repository and show me what happens when a user logs in.”
+
+The agent surveys the code, traces the relevant paths and builds one HTML file you can open offline. Expand groups, search, follow relationships and play a flow step by step. Verified relationships quote the source line behind them, and inferred ones are marked. The map is a snapshot, so ask the agent to update it when the code changes.
+
+Open [demos/codebase-visualiser/wowskills.html](demos/codebase-visualiser/wowskills.html) in a browser to explore a map of this repository's two renderers. The [graph format](skills/codebase-visualiser/references/graph.md) describes the data behind it.
 
 ## Add a skill
 
