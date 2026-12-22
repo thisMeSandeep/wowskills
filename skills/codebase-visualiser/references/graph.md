@@ -66,7 +66,7 @@ One JSON object. Unknown fields are errors, so typos surface early.
 
 | Field | Use |
 | --- | --- |
-| `id`, `label`, `kind`, `summary` | Required. Summary: one sentence, under 220 characters |
+| `id`, `label`, `kind`, `summary` | Required. Label: under 28 characters. Summary: one sentence, under 120 characters, or the card cuts it off |
 | `parent` | The containing node. Nesting is what makes a node expandable |
 | `file` | Path from the repository root. Required for `file`, `class` and `function` |
 | `text` | The definition as written in the source. Required for `class` and `function` |
@@ -74,14 +74,14 @@ One JSON object. Unknown fields are errors, so typos surface early.
 | `role` | Its place in the larger system, or why it exists |
 | `notes` | Behaviour worth knowing: limits, retries, surprises. New lines start paragraphs |
 | `members` | Important functions that do not need their own node: `name`, `summary`, `text`, `line`. Searchable |
-| `entry` | `true` where execution starts |
+| `entry` | `true` for the one to three places a newcomer should start |
 | `confidence`, `why` | See below |
 
 Kinds: `system`, `app`, `service`, `module`, `file`, `class`, `function`, `type`, `component`, `route`, `job`, `queue`, `store`, `config`, `external`, `actor`, `test`. A `module` is any group of related code, whether or not it is a folder.
 
 ## edges
 
-`from`, `to` and `type` are required. `label` says what is called or carried, in two to four words. `note` holds a longer explanation.
+`from`, `to` and `type` are required. `label` says what is called or carried, in two to four words. `note` holds a longer explanation. `"minor": true` marks a supporting relationship: it stays hidden until one of its ends is selected. See [clear pictures](design.md) for which edges to mark.
 
 | Layer | Types |
 | --- | --- |
@@ -120,7 +120,7 @@ Use `from` equal to `to` for work inside one component. Add `returns` or `respon
 | Field | Use |
 | --- | --- |
 | `description` | What the view shows, in one sentence |
-| `expand` | Node ids that start open |
+| `expand` | Node ids that start open. Use sparingly; a separate view with `only` is usually clearer |
 | `only` | Limit a graph to these nodes and whatever is inside them |
 | `layers`, `types` | Start with only these kinds of edges |
 | `flow` | Required for `sequence`. On a graph, opens with the flow ready to play |

@@ -129,7 +129,7 @@
       "summary": "Looks for every quoted fragment in the file it cites.",
       "file": "scripts/graph.mjs",
       "text": "export function checkSource(g, root, { fix = false } = {}) {",
-      "line": 150
+      "line": 192
     },
     {
       "id": "imports",
@@ -139,7 +139,7 @@
       "summary": "Lists imports between mapped files that the map leaves out.",
       "file": "scripts/graph.mjs",
       "text": "export function checkImports(g, root) {",
-      "line": 201
+      "line": 243
     },
     {
       "id": "output",
@@ -253,7 +253,7 @@
         {
           "file": "scripts/graph.mjs",
           "text": "lines: fs.readFileSync(real, 'utf8').split('\\n')",
-          "line": 160
+          "line": 202
         }
       ]
     },
@@ -266,7 +266,7 @@
         {
           "file": "scripts/graph.mjs",
           "text": "const repo = loadRepo(root),",
-          "line": 206
+          "line": 248
         }
       ]
     },
@@ -279,7 +279,7 @@
         {
           "file": "scripts/graph.mjs",
           "text": "for (const imp of extractImports(from, repo.read(from)))",
-          "line": 211
+          "line": 253
         }
       ]
     },
@@ -422,7 +422,7 @@
             {
               "file": "scripts/graph.mjs",
               "text": "lines: fs.readFileSync(real, 'utf8').split('\\n')",
-              "line": 160
+              "line": 202
             }
           ]
         },

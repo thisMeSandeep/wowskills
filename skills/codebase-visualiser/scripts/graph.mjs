@@ -20,7 +20,7 @@ const KEYS = {
   meta: ['title', 'question', 'summary', 'root', 'commit', 'generated', 'sourceUrl', 'coverage', 'omitted'],
   node: ['id', 'label', 'kind', 'parent', 'summary', 'role', 'file', 'line', 'endLine', 'text', 'members', 'notes', 'entry', 'confidence', 'why'],
   member: ['name', 'summary', 'line', 'text'],
-  edge: ['from', 'to', 'type', 'label', 'note', 'evidence', 'confidence', 'why'],
+  edge: ['from', 'to', 'type', 'label', 'note', 'evidence', 'confidence', 'why', 'minor'],
   evidence: ['file', 'line', 'endLine', 'text'],
   flow: ['id', 'title', 'summary', 'steps'],
   step: ['from', 'to', 'label', 'type', 'detail', 'data', 'when', 'phase', 'async', 'evidence', 'confidence', 'why'],
@@ -87,6 +87,7 @@ export function checkStructure(g) {
   edges.forEach((e, i) => {
     const at = `edges[${i}] ${e.from} → ${e.to}`;
     keys(e, 'edge', at); strings(e, ['label', 'note', 'why'], at); confidence(e, at); evidence(e, at);
+    if (e.minor !== undefined && typeof e.minor !== 'boolean') err(at, '"minor" must be true or false');
     if (!ends(e, at)) return;
     linked.add(e.from); linked.add(e.to);
     if (!Object.hasOwn(EDGE_TYPES, e.type)) err(at, `unknown type "${e.type}" (use ${Object.keys(EDGE_TYPES).join(', ')})`);
@@ -124,13 +125,6 @@ export function checkStructure(g) {
     if (v.flow !== undefined && !flowIds.has(v.flow)) err(at, `flow "${v.flow}" does not exist`);
     for (const k of ['expand', 'only', 'layers', 'types']) if (v[k] !== undefined && !Array.isArray(v[k])) err(at, `"${k}" must be an array`);
       else for (const x of v[k] ?? []) if (k === 'layers' ? !LAYERS.includes(x) : k === 'types' ? !Object.hasOwn(EDGE_TYPES, x) : !byId.has(x)) err(at, `"${k}" has unknown value "${x}"`);
-    if (v.model === 'graph' && !errors.length) {
-      const only = v.only && new Set(v.only), open = new Set(v.expand ?? []);
-      const tops = only ? v.only.filter(id => { for (let p = byId.get(id).parent; p !== undefined; p = byId.get(p).parent) if (only.has(p)) return false; return true; }) : [...byId.keys()].filter(id => byId.get(id).parent === undefined);
-      const walk = id => open.has(id) && children.has(id) ? children.get(id).reduce((s, c) => s + walk(c), 0) : 1;
-      const shown = tops.reduce((s, id) => s + walk(id), 0);
-      if (shown > 18) warn(at, `opens with ${shown} nodes; start with about 5 to 12 and let the reader expand`);
-    }
   });
   if (!views.length) warn('views', 'none defined; the viewer will fall back to a plain overview');
   for (const [p, c] of children) {
@@ -142,6 +136,54 @@ export function checkStructure(g) {
   const inferred = edges.filter(e => e.confidence === 'inferred').length;
   if (edges.length > 5 && inferred / edges.length > 0.4) warn('edges', `${inferred} of ${edges.length} are inferred; read more of the source before publishing`);
   return { errors, warnings };
+}
+
+// Measure what a reader meets on screen: parts and lines per picture, hubs, flow width and text length.
+// Expects a graph that passed checkStructure. The limits are explained in references/design.md.
+export const LIMITS = { parts: 12, linesPerPart: 1.5, fewLines: 8, hub: 6, participants: 8, steps: 15, label: 28, edgeLabel: 28, summary: 120, entries: 4 };
+export function checkClutter(g) {
+  const out = [], say = (at, m) => out.push(`${at}: ${m}`), byId = new Map(g.nodes.map(n => [n.id, n])), children = new Map();
+  for (const n of g.nodes) if (n.parent !== undefined) (children.get(n.parent) ?? children.set(n.parent, []).get(n.parent)).push(n.id);
+  const chain = id => { const r = []; for (let p = id; p !== undefined; p = byId.get(p).parent) r.push(p); return r; };
+  const picture = (at, tops, { open = new Set(), keep = () => true, advice }) => {
+    const shown = new Set(), walk = id => open.has(id) && children.has(id) ? children.get(id).forEach(walk) : shown.add(id); tops.forEach(walk);
+    const lines = new Map();
+    for (const e of g.edges ?? []) {
+      if (e.minor || !keep(e)) continue;
+      const a = chain(e.from).find(x => shown.has(x)), b = chain(e.to).find(x => shown.has(x));
+      if (a && b && a !== b) lines.set(a + '\0' + b, [a, b]);
+    }
+    const max = Math.max(LIMITS.fewLines, Math.floor(shown.size * LIMITS.linesPerPart)), degree = new Map();
+    for (const l of lines.values()) for (const id of l) degree.set(id, (degree.get(id) ?? 0) + 1);
+    if (shown.size > LIMITS.parts) say(at, `shows ${shown.size} parts; aim for ${LIMITS.parts} or fewer. ${advice}`);
+    if (lines.size > max) {
+      say(at, `draws ${lines.size} lines between ${shown.size} parts; aim for ${max} or fewer. Keep the lines that answer the question and mark the rest "minor"`);
+      const hubs = [...degree].filter(([, n]) => n > LIMITS.hub).sort((a, b) => b[1] - a[1]);
+      if (hubs.length) say(at, `lines crowd around ${hubs.map(([id, n]) => `"${id}" (${n})`).join(', ')}`);
+    }
+  };
+  const views = g.views?.some(v => v.model === 'graph') ? g.views : [{ id: 'overview', model: 'graph' }, ...(g.views ?? [])], drawn = new Set();
+  for (const v of views) if (v.model === 'graph' && !v.flow) {
+    const only = v.only?.length && new Set(v.only), tops = only ? [...only].filter(id => !chain(id).slice(1).some(p => only.has(p))) : g.nodes.filter(n => n.parent === undefined).map(n => n.id);
+    drawn.add([...tops].sort().join('\0'));
+    picture(`view "${v.id}"`, tops, { open: new Set(v.expand ?? []), keep: e => (!v.layers || v.layers.includes(EDGE_TYPES[e.type])) && (!v.types || v.types.includes(e.type)), advice: 'Close groups, group related parts, or split the view' });
+  }
+  for (const [id, c] of children) if (!drawn.has([...c].sort().join('\0'))) picture(`inside "${id}"`, c, { advice: 'Add a level of grouping' });
+  for (const f of g.flows ?? []) {
+    const who = new Set(f.steps.flatMap(s => [s.from, s.to])).size;
+    if (who > LIMITS.participants) say(`flow "${f.id}"`, `has ${who} participants; aim for ${LIMITS.participants} or fewer. Use the file or module instead of each function, or split by phase`);
+    if (f.steps.length > LIMITS.steps) say(`flow "${f.id}"`, `has ${f.steps.length} steps; aim for ${LIMITS.steps} or fewer. Drop steps that decide nothing, or split by outcome`);
+  }
+  const names = new Map(), few = l => l.slice(0, 6).map(x => `"${x}"`).join(', ') + (l.length > 6 ? ` and ${l.length - 6} more` : '');
+  for (const n of g.nodes) (names.get(n.label) ?? names.set(n.label, []).get(n.label)).push(n.id);
+  for (const [label, ids] of names) if (ids.length > 1) say('labels', `${ids.length} nodes are called "${label}" (${few(ids)}); add what tells them apart`);
+  const long = (list, m) => list.length && say('text', `${m}: ${few(list)}`);
+  long(g.nodes.filter(n => n.label.length > LIMITS.label).map(n => n.id), `node labels over ${LIMITS.label} characters`);
+  long(g.nodes.filter(n => n.summary.length > LIMITS.summary).map(n => n.id), `summaries over ${LIMITS.summary} characters are cut off on the card; move detail to "notes"`);
+  long([...new Set((g.edges ?? []).filter(e => e.label?.length > LIMITS.edgeLabel).map(e => e.label))], `edge labels over ${LIMITS.edgeLabel} characters; move detail to "note"`);
+  const entries = g.nodes.filter(n => n.entry).length;
+  if (entries > LIMITS.entries) say('nodes', `${entries} are marked "entry"; keep it for the one to three places a newcomer should start`);
+  return out;
 }
 
 const squash = s => s.replace(/\s+/g, ' ').trim();

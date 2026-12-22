@@ -9,7 +9,9 @@
 - a file does not exist under the repository root;
 - quoted text is not in the file, is ambiguous, or is on a different line. `--fix` repairs line numbers.
 
-It warns about crowded views, unconnected nodes, flow steps with no matching edge, evidence that belongs to neither end, and too many inferred edges. It also lists imports between mapped files with nothing connecting their nodes. Each is either a missing relationship or one worth naming in `meta.omitted`.
+It warns about crowded views, unconnected nodes, flow steps with no matching edge, evidence that belongs to neither end, and too many inferred edges. It also lists imports between mapped files with nothing connecting their nodes. Each is either a missing relationship, often a `minor` one, or one worth naming in `meta.omitted`.
+
+Under "Clutter" it lists pictures that will be hard to read, with counts. Treat these as defects. [Clear pictures](design.md) explains each limit and its fix.
 
 ## What you need to check
 
@@ -27,7 +29,7 @@ Then test it as a newcomer. Using only the page, can you say what the system doe
 
 ## Look at the page
 
-- The first view fits without overlapping and its labels can be read.
+- Every view passes the five questions in [clear pictures](design.md#look-at-it).
 - Expanding a group explains something the closed group did not.
 - Searching for the name a newcomer would try finds the right node.
 - Each flow plays from start to end.

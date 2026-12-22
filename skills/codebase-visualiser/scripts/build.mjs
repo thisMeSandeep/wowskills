@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
-import { checkSource, checkStructure, EDGE_TYPES } from './graph.mjs';
+import { checkClutter, checkSource, checkStructure, EDGE_TYPES } from './graph.mjs';
 
 const HELP = `Usage: node build.mjs graph.json map.html --root REPO [--no-source] [--force]
 
@@ -50,6 +50,6 @@ try {
     const title = g.meta.title.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
     const html = fs.readFileSync(new URL('../assets/template.html', import.meta.url), 'utf8').replace('__TITLE__', () => title).replace('__GRAPH__', () => json);
     fs.writeFileSync(output, html, { flag: flags.has('--force') ? 'w' : 'wx' });
-    console.log(JSON.stringify({ output, bytes: Buffer.byteLength(html), nodes: g.nodes.length, edges: g.edges?.length ?? 0, flows: g.flows?.length ?? 0, sourceIncluded: !flags.has('--no-source'), warnings: s.warnings }, null, 2));
+    console.log(JSON.stringify({ output, bytes: Buffer.byteLength(html), nodes: g.nodes.length, edges: g.edges?.length ?? 0, flows: g.flows?.length ?? 0, sourceIncluded: !flags.has('--no-source'), warnings: s.warnings, clutter: checkClutter(g) }, null, 2));
   }
 } catch (e) { console.error(`Error: ${e.code === 'EEXIST' ? `${e.path} already exists. Choose another name or pass --force` : e.message}`); process.exitCode = 1; }

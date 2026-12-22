@@ -9,10 +9,11 @@ Build a mental model of the code, then hand it over as a map someone can explore
 
 The result is a graph of nodes and edges in `graph.json` and a single HTML file. Its reader can expand groups, follow relationships, search, play a flow step by step and see the quoted code behind each claim.
 
-## Two rules
+## Three rules
 
 1. **Every relationship comes from code you have seen.** A verified edge quotes the line that proves it. If you believe something but could not confirm it, mark it `inferred` and say why. Never fill a gap with what such a system usually does.
 2. **Structure is not execution.** An import shows that one file can use another. It does not show that a call happens, or when. Use `imports` and other structural types for the first, and `calls`, `reads`, `publishes` and other runtime types for the second.
+3. **One view, one idea.** A map that shows everything explains nothing. Draw the few parts and lines that answer the question, and keep the rest one click away.
 
 ## Workflow
 
@@ -44,7 +45,7 @@ Write nodes and edges to `graph.json` as you go, copying the proving line into `
 
 ### 4. Shape the map
 
-Follow [the graph format](references/graph.md). Group by responsibility, not by folder, unless the folders already say it. Open with about 5 to 12 nodes and put detail inside them. Write each summary to say what a part is for, not what its name already says. Add a flow wherever order matters.
+Read [clear pictures](references/design.md) before you write views; it is what separates a useful map from a tangle. Follow [the graph format](references/graph.md). Group by responsibility, not by folder, unless the folders already say it. For each view, write down the one thing it should show. Open with about 5 to 9 nodes, all closed, and put detail inside them. Leave the main path as normal edges and mark supporting ones `"minor": true`, which hides them until a reader selects one of their ends. Write each summary to say what a part is for, not what its name already says. Add a flow wherever order matters, with 8 participants at most.
 
 Save `graph.json` and the page in the user's output folder, not in the skill folder. Do not add them to the repository being mapped unless asked.
 
@@ -54,7 +55,7 @@ Save `graph.json` and the page in the user's output folder, not in the skill fol
 node "SKILL_DIR/scripts/check.mjs" graph.json --root REPO --fix
 ```
 
-This checks the format, finds every quoted fragment in the source, fills in line numbers and lists imports between mapped files that you left out. Fix all errors. Fix each warning or decide that it is intended. The check proves that a quote exists, not that it means what you said, so also do the manual review in [validation](references/validation.md).
+This checks the format, finds every quoted fragment in the source, fills in line numbers, lists imports between mapped files that you left out, and reports clutter: too many parts, lines, participants or words in one picture. Fix all errors and all clutter by regrouping, splitting or marking edges `minor`, never by deleting a true finding. Fix each warning or decide that it is intended. The check proves that a quote exists, not that it means what you said, so also do the manual review in [validation](references/validation.md).
 
 ### 6. Build and look
 
@@ -62,7 +63,9 @@ This checks the format, finds every quoted fragment in the source, fills in line
 node "SKILL_DIR/scripts/build.mjs" graph.json codebase-map.html --root REPO
 ```
 
-The page includes a few source lines around each citation. Use `--no-source` if it will be shared with people who should not see the code; names, paths and summaries remain. If you have a browser tool, open the page and check the first view, one expansion and one flow. Otherwise say that you did not look at it.
+The page includes a few source lines around each citation. Use `--no-source` if it will be shared with people who should not see the code; names, paths and summaries remain. Look at every view before delivering, with a browser tool or the headless screenshot command in [clear pictures](references/design.md), and go through its five questions. If a view fails, change `graph.json` and build again. If you cannot see the page at all, say so.
+
+Use the template as it is. Do not write your own page or restyle this one.
 
 ### 7. Deliver
 

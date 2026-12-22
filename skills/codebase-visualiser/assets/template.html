@@ -27,6 +27,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 #rail h1{font-size:17px;line-height:1.3;margin:0 0 6px;text-wrap:balance}
 #rail p{margin:0 0 8px;color:var(--mid)}
 h2{font-size:13px;font-weight:600;margin:0 0 8px}
+summary{font-size:13px;font-weight:600;cursor:pointer}details[open]>summary{margin-bottom:8px}
 .row{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;margin:0 -8px;width:calc(100% + 16px);border-radius:6px}
 .row:hover{background:var(--hover)}
 .row[aria-current=true]{background:var(--hover);font-weight:600}
@@ -59,27 +60,28 @@ h2{font-size:13px;font-weight:600;margin:0 0 8px}
 .tag.start{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .name{font-weight:650;font-size:15px;line-height:1.25;margin:4px 0 3px;overflow-wrap:anywhere}
 .sum{font-size:12.5px;line-height:1.4;color:var(--mid);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.path{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:var(--dim);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
 .exp{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--mid);padding:3px 8px 3px 5px;margin:7px 0 0 -5px;border-radius:5px}
 .head .exp{margin:0 0 0 auto;flex:none}
 .exp:hover{background:var(--hover);color:var(--ink)}
 .lab{font-size:11.5px;line-height:17px;padding:0 6px;border-radius:4px;background:var(--bg);color:var(--lc);white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-weight:500}
-.lab.on{z-index:3;box-shadow:0 0 0 1px currentColor}.lab.crowd{visibility:hidden}.lab.hov{visibility:visible;max-width:none}
+.lab.on{z-index:3;box-shadow:0 0 0 1px currentColor}.lab.crowd,.lab.rest:not(.on),.lab.quiet:not(.on){visibility:hidden}.lab.hov.on{visibility:visible;max-width:none}
 .lab .num,.num{display:inline-block;min-width:17px;height:17px;line-height:17px;text-align:center;border-radius:9px;background:var(--lc,var(--ink));color:var(--card);font-size:11px;font-weight:700;margin:0 5px 0 -3px;padding:0 4px;font-variant-numeric:tabular-nums}
 .edge{fill:none;stroke-width:1.7;transition:opacity .12s}
 .edge.s-structure{stroke-width:1.3}
 .edge.guess{stroke-dasharray:6 5}
 .edge.async{stroke-dasharray:2 4}
+.edge.rest:not(.lit){opacity:.6}
+.edge.quiet:not(.lit),.hit.quiet:not(.lit){visibility:hidden;pointer-events:none}
 .edge.on{stroke-width:3}
 .hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
-.fade{opacity:.16}
+.fade,.edge.rest.fade{opacity:.16}
 .card.fade{opacity:.3}
-.lab.fade{visibility:hidden}.seq .sum,.seq .path{display:none}
-.far .sum,.far .path,.far .top .tag:not(.start),.far .card .exp{visibility:hidden}
+.lab.fade{visibility:hidden}.seq .sum,.seq .exp,.tree .sum{display:none}.seq .card{width:176px}
+.far .sum,.far .top .tag:not(.start),.far .card .exp{visibility:hidden}
 .far .name{font-size:24px;line-height:1.08}.far .sum{height:0}.far .head b{font-size:26px}
 .far .lab:not(.on){visibility:hidden}
 .life{stroke:var(--line2);stroke-dasharray:3 5}
-.seqlab{position:absolute;text-align:center;cursor:pointer;padding:2px 4px;border-radius:5px;line-height:1.3;font-size:13px}
+.seqlab{position:absolute;overflow-wrap:anywhere;text-align:center;cursor:pointer;padding:2px 4px;border-radius:5px;line-height:1.3;font-size:13px}
 .seqlab:hover{background:var(--hover)}.seqlab.sel{background:var(--card);box-shadow:0 0 0 2px var(--focus)}
 .seqlab small{display:block;color:var(--dim);font-size:11.5px}
 .phase{position:absolute;font-weight:650;font-size:13px;border-top:1px solid var(--line2);padding-top:6px}
@@ -199,7 +201,7 @@ for (const type of ['imports', 'calls']) {
 }
 
 // ---------- state ----------
-const S = { view: null, model: 'graph', dir: 'right', open: new Set(), only: null, focus: null, moved: new Map(), sel: null, flow: null, step: 0, off: new Set(), types: null, guesses: true };
+const S = { view: null, model: 'graph', dir: 'right', open: new Set(), only: null, focus: null, moved: new Map(), sel: null, flow: null, step: 0, off: new Set(), types: null, guesses: true, minor: false };
 let cam = { x: 0, y: 0, k: 1 }, vis = new Map(), links = [], pos = new Map(), cards = new Map(), size = { x: 0, y: 0, w: 1, h: 1 }, anim = 0;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -228,8 +230,12 @@ function computeLinks() {
     const types = [...new Set(l.items.map(e => e.type))], one = l.items.length === 1 && l.items[0];
     l.layer = rank.find(r => types.some(t => layerOf(t) === r)); l.guess = l.items.every(e => e.confidence === 'inferred'); l.async = l.items.every(e => e.async);
     l.text = flow ? l.items[0].label : one ? one.label ?? one.type : types.length === 1 ? `${types[0]} ×${l.items.length}` : `${l.items.length} links`;
-    l.nums = flow && l.items.map(e => e.step + 1); return l;
-  });
+    l.nums = flow && l.items.map(e => e.step + 1);
+    // Secondary relationships stay hidden, and out of the layout, until one of their ends is selected.
+    l.quiet = S.model === 'graph' && !flow && !S.minor && !S.focus && l.items.every(e => e.minor); return l;
+  }).sort((a, b) => a.quiet - b.quiet);
+  // With many lines on screen, labels wait for a hover or a selection.
+  const dense = !flow && S.model === 'graph' && links.filter(l => !l.quiet).length > 10; for (const l of links) l.rest = dense;
 }
 
 // ---------- layout ----------
@@ -305,7 +311,7 @@ const PAD = 22, HEAD = 46; let plans = new Map();
 function layoutGraph() {
   plans = new Map(); const pairs = new Map();
   for (const l of links) {
-    if (l.a === l.b) continue;
+    if (l.a === l.b || l.quiet) continue;
     const ca = chainVis(l.a), cb = chainVis(l.b); let i = ca.length - 1, j = cb.length - 1; while (i >= 0 && j >= 0 && ca[i] === cb[j]) { i--; j--; }
     if (i < 0 || j < 0) continue;
     l.home = ca[i + 1] ?? ''; l.pair = [ca[i], cb[j]]; (pairs.get(l.home) ?? pairs.set(l.home, []).get(l.home)).push(l.pair);
@@ -344,20 +350,20 @@ function card(id) {
   return h('div', { class: `card${k && !open ? ' stack' : ''}${n.kind === 'external' ? ' outside' : ''}${n.confidence === 'inferred' ? ' guess' : ''}`, 'data-id': id, tabindex: 0, role: 'button', 'aria-label': `${n.label}, ${n.kind}. ${title}`, style: colour(n.kind) },
     h('div', { class: 'top' }, icon(n.kind), cap(n.kind), n.entry && h('span', { class: 'tag start' }, 'Start here'), n.confidence === 'inferred' && h('span', { class: 'tag' }, 'Inferred'), CYCLE.has(id) && h('span', { class: 'tag' }, 'In a cycle')),
     h('div', { class: 'name' }, n.label), h('div', { class: 'sum' }, n.summary),
-    n.file && h('div', { class: 'path', title: n.file }, '\u2066' + n.file + (n.line ? ':' + n.line : '') + '\u2069'),
     k > 0 && h('button', { class: 'exp', 'data-toggle': id, 'aria-expanded': String(!!open) }, icon(open ? 'minus' : 'plus'), open ? 'Collapse' : `${k} inside`));
 }
 function measureCards(ids) {
   cards = new Map(); const frag = document.createDocumentFragment(); ids.forEach(id => { const el = card(id); cards.set(id, { el }); frag.append(el); });
   $('world').classList.remove('far'); $('cards').replaceChildren(frag);
   for (const c of cards.values()) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; }
+  for (const c of cards.values()) c.el.style.height = c.h + 'px';   // the zoomed-out style hides text; edges still end at the measured box
 }
 function render({ animate = true, anchor } = {}) {
   cancelAnimationFrame(anim); const before = pos, old = anchor && before.get(anchor);
   $('levels').hidden = S.model === 'sequence'; $('b-dir').hidden = S.model !== 'graph'; $('isolated').hidden = !S.focus;
   $('boxes').replaceChildren(); $('labels').replaceChildren(); $('edges').replaceChildren();
   if (S.model === 'sequence') { drawSequence(); finish(); return; }
-  $('world').classList.remove('seq'); computeVisible(); computeLinks();
+  $('world').classList.remove('seq'); $('world').classList.toggle('tree', S.model === 'tree'); computeVisible(); computeLinks();
   measureCards([...vis.values()].filter(v => !v.open || S.model === 'tree').map(v => v.id));
   if (S.model === 'graph') layoutGraph();
   const target = S.model === 'tree' ? placeTree() : place();
@@ -418,7 +424,7 @@ function drawEdges(withLabels) {
   const aim = (box, p) => 'lr'.includes(p) ? box.y + box.h / 2 : box.x + box.w / 2;
   const assign = () => {
     ports.clear();
-    for (const l of links) if (l.a !== l.b) { const a = pos.get(l.a), b = pos.get(l.b), c = 'lr'.includes(l.side[0]) ? 1 : 0; [[l.a, l.side[0], l.way[0]?.[c] ?? aim(b, l.side[0]), 0], [l.b, l.side[1], l.way.at(-1)?.[c] ?? aim(a, l.side[1]), 1]].forEach(([id, side, to, end]) => { const k = id + '\n' + side; (ports.get(k) ?? ports.set(k, []).get(k)).push({ l, end, to }); }); }
+    for (const l of links) if (l.a !== l.b) { const a = pos.get(l.a), b = pos.get(l.b), c = 'lr'.includes(l.side[0]) ? 1 : 0; [[l.a, l.side[0], l.way[0]?.[c] ?? aim(b, l.side[0]), 0], [l.b, l.side[1], l.way.at(-1)?.[c] ?? aim(a, l.side[1]), 1]].forEach(([id, side, to, end]) => { const k = id + '\n' + side + (l.quiet ? '\nquiet' : ''); (ports.get(k) ?? ports.set(k, []).get(k)).push({ l, end, to }); }); }
     for (const [k, list] of ports) {
       const [id, side] = k.split('\n'), b = pos.get(id), len = 'tb'.includes(side) ? b.w : b.h, gap = Math.min(24, (len - 20) / list.length);
       list.sort((p, q) => p.to - q.to).forEach((p, i) => { const c = len / 2 + (i - (list.length - 1) / 2) * gap; p.l[p.end ? 'q' : 'p'] = side === 'r' ? [b.x + b.w, b.y + c] : side === 'l' ? [b.x, b.y + c] : side === 't' ? [b.x + c, b.y] : [b.x + c, b.y + b.h]; });
@@ -458,11 +464,11 @@ function drawEdges(withLabels) {
     if (l.a === l.b) { const b = pos.get(l.a); if (b.open) { l.path = null; continue; } const x = b.x + b.w - 34, y = b.y; segs = [[[x, y], [x - 4, y - 40], [x + 54, y - 26], [x + 34, y + 16]]]; }
     else segs = shape(l);
     const d = `M${segs[0][0]}` + segs.map(q => `C${q[1]} ${q[2]} ${q[3]}`).join('');
-    l.path = s('path', { d, class: `edge s-${l.layer}${l.guess ? ' guess' : ''}${l.async ? ' async' : ''}`, stroke: `var(--${l.layer})`, 'marker-end': `url(#m-${l.layer})` });
-    const hit = s('path', { d, class: 'hit' }); hit.addEventListener('click', ev => { ev.stopPropagation(); pickLink(l); }); hit.addEventListener('pointerenter', () => emphasise(l)); hit.addEventListener('pointerleave', () => emphasise());
+    l.path = s('path', { d, class: `edge s-${l.layer}${l.guess ? ' guess' : ''}${l.async ? ' async' : ''}${l.rest ? ' rest' : ''}${l.quiet ? ' quiet' : ''}`, stroke: `var(--${l.layer})`, 'marker-end': `url(#m-${l.layer})` });
+    const hit = l.hit = s('path', { d, class: `hit${l.quiet ? ' quiet' : ''}` }); hit.addEventListener('click', ev => { ev.stopPropagation(); pickLink(l); }); hit.addEventListener('pointerenter', () => emphasise(l)); hit.addEventListener('pointerleave', () => emphasise());
     g.append(l.path, hit); l.lab = null;
     if (!withLabels) continue;
-    l.lab = h('div', { class: 'lab', style: `--lc:var(--${l.layer})`, onclick: ev => { ev.stopPropagation(); pickLink(l); }, onpointerenter: () => emphasise(l), onpointerleave: () => emphasise() }, l.nums && h('span', { class: 'num' }, l.nums.join(' ')), !l.nums && l.text + (l.guess ? ' ?' : ''), l.nums && l.guess && '?');
+    l.lab = h('div', { class: `lab${l.rest ? ' rest' : ''}${l.quiet ? ' quiet' : ''}`, style: `--lc:var(--${l.layer})`, onclick: ev => { ev.stopPropagation(); pickLink(l); }, onpointerenter: () => emphasise(l), onpointerleave: () => emphasise() }, l.nums && h('span', { class: 'num' }, l.nums.join(' ')), !l.nums && l.text + (l.guess ? ' ?' : ''), l.nums && l.guess && '?');
     $('labels').append(l.lab); l.segs = segs;
   }
   if (!withLabels) return;
@@ -488,7 +494,7 @@ function emphasise(hover) {
   else if (sel?.link) on = l => l.a === sel.link[0] && l.b === sel.link[1];
   for (const l of links) {
     const yes = on?.(l) ?? false; if (yes) { mine.add(l); near.add(l.a); near.add(l.b); }
-    const fade = on && !yes; l.path?.classList.toggle('on', yes && (hover || active || !sel?.node) ? true : false); l.path?.classList.toggle('fade', !!fade); l.lab?.classList.toggle('on', yes && links.length < 400 && (hover || active || mine.size < 14)); l.lab?.classList.toggle('hov', yes && !!(hover || active || !sel?.node)); l.lab?.classList.toggle('fade', !!fade);
+    const fade = on && !yes; l.path?.classList.toggle('lit', yes); l.hit?.classList.toggle('lit', yes); l.path?.classList.toggle('on', yes && (hover || active || !sel?.node) ? true : false); l.path?.classList.toggle('fade', !!fade); l.lab?.classList.toggle('on', yes && links.length < 400 && (hover || active || mine.size < 14)); l.lab?.classList.toggle('hov', yes && !!(hover || active || !sel?.node)); l.lab?.classList.toggle('fade', !!fade);
   }
   const cur = sel?.node && rep(sel.node);
   for (const [id, b] of pos) {
@@ -501,18 +507,18 @@ function emphasise(hover) {
 function drawSequence() {
   const f = FLOWS.find(x => x.id === S.flow), ids = []; links = []; vis = new Map();
   f.steps.forEach(st => [st.from, st.to].forEach(id => ids.includes(id) || ids.push(id)));
-  $('world').classList.add('seq'); measureCards(ids); pos = new Map(); const g = $('edges'), lay = $('labels'), col = 276, top = Math.max(...[...cards.values()].map(c => c.h)) + 30;
-  let y = top, phase; const mid = id => ids.indexOf(id) * col + 118;
+  $('world').classList.remove('tree'); $('world').classList.add('seq'); measureCards(ids); pos = new Map(); const g = $('edges'), lay = $('labels'), col = 200, top = Math.max(...[...cards.values()].map(c => c.h)) + 30;
+  let y = top, phase; const mid = id => ids.indexOf(id) * col + 88;
   f.steps.forEach((st, i) => {
-    if (st.phase && st.phase !== phase) { y += 14; lay.append(h('div', { class: 'phase', style: `transform:translate(0,${y}px);width:${(ids.length - 1) * col + 236}px` }, st.phase)); y += 38; } phase = st.phase;
-    const a = mid(st.from), b = mid(st.to), self = a === b, layer = layerOf(st.type ?? 'calls'), w = self ? 210 : Math.max(Math.abs(b - a) - 24, 200);
+    if (st.phase && st.phase !== phase) { y += 14; lay.append(h('div', { class: 'phase', style: `transform:translate(0,${y}px);width:${(ids.length - 1) * col + 176}px` }, st.phase)); y += 38; } phase = st.phase;
+    const a = mid(st.from), b = mid(st.to), self = a === b, layer = layerOf(st.type ?? 'calls'), w = self ? 146 : Math.max(Math.abs(b - a) - 24, 176);
     const lab = h('div', { class: 'seqlab', 'data-step': i, tabindex: 0, role: 'button', style: `width:${w}px;--lc:var(--${layer});${self ? 'text-align:left' : ''}`, onclick: ev => { ev.stopPropagation(); goStep(i); } }, st.when && h('small', {}, 'If ' + st.when.replace(/^if /i, '')), h('span', { class: 'num' }, i + 1), st.label + (st.confidence === 'inferred' ? ' ?' : ''), st.data && h('small', { class: 'mono' }, st.data));
     lay.append(lab); const lh = lab.offsetHeight; lab.style.left = (self ? a + 46 : (a + b) / 2 - w / 2) + 'px'; lab.style.top = y + 'px';
     const ly = y + lh + 4, cls = `edge${st.confidence === 'inferred' || st.type === 'returns' || st.type === 'responds' ? ' guess' : ''}${st.async ? ' async' : ''}`;
     g.append(s('path', { d: self ? `M${a} ${y + 6}h36v${lh - 2}h-34` : `M${a} ${ly}L${b - Math.sign(b - a) * 2} ${ly}`, class: cls, stroke: `var(--${layer})`, 'marker-end': `url(#m-${layer})`, 'data-step': i }));
     y = ly + 22;
   });
-  ids.forEach(id => { const c = cards.get(id); pos.set(id, { x: mid(id) - 118, y: 0, w: c.w, h: c.h }); c.el.style.transform = `translate(${mid(id) - 118}px,0)`; g.prepend(s('path', { d: `M${mid(id)} ${c.h}V${y}`, class: 'life' })); });
+  ids.forEach(id => { const c = cards.get(id); pos.set(id, { x: mid(id) - 88, y: 0, w: c.w, h: c.h }); c.el.style.transform = `translate(${mid(id) - 88}px,0)`; g.prepend(s('path', { d: `M${mid(id)} ${c.h}V${y}`, class: 'life' })); });
   pos.set('~end', { x: 0, y, w: 1, h: 1 }); bounds(); size.w += 40; markStep();
 }
 function markStep() { document.querySelectorAll('[data-step]').forEach(e => { const on = +e.dataset.step === S.step; e.classList.toggle(e.tagName === 'path' ? 'on' : 'sel', on); }); }
@@ -536,7 +542,7 @@ function frame(b, max = 1.1, smooth = true) {
   const W = stage.clientWidth, H = stage.clientHeight, t = 64, bt = S.flow ? 150 : 24, k = Math.max(K[0], Math.min(max, (W - 56) / b.w, (H - t - bt) / b.h));
   moveCam({ k, x: (W - b.w * k) / 2 - b.x * k, y: t + (H - t - bt - b.h * k) / 2 - b.y * k }, smooth);
 }
-function fit(smooth = true) { if (S.model === 'sequence') { const k = Math.max(.75, Math.min(1, (stage.clientWidth - 48) / size.w)); moveCam({ k, x: Math.max(24, (stage.clientWidth - size.w * k) / 2), y: 66 }, smooth); } else frame(size, 1.1, smooth); }
+function fit(smooth = true) { if (S.model === 'sequence') { const k = Math.max(.68, Math.min(1, (stage.clientWidth - 48) / size.w)); moveCam({ k, x: Math.max(24, (stage.clientWidth - size.w * k) / 2), y: 66 }, smooth); } else frame(size, 1.1, smooth); }
 function boxOf(ids) { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const id of ids) { const p = pos.get(id); if (p) { a = Math.min(a, p.x); b = Math.min(b, p.y); c = Math.max(c, p.x + p.w); d = Math.max(d, p.y + p.h); } } return { x: a, y: b, w: c - a, h: d - b }; }
 // Move only as far as needed to bring something into view; zoom out only if it cannot fit.
 function show(ids) {
@@ -548,6 +554,7 @@ function show(ids) {
 }
 const mini = $('mini'); let mk = null;
 function drawMini() {
+  const all = size.x * cam.k + cam.x >= -1 && size.y * cam.k + cam.y >= -1 && (size.x + size.w) * cam.k + cam.x <= stage.clientWidth + 1 && (size.y + size.h) * cam.k + cam.y <= stage.clientHeight + 1; mini.hidden = all; if (all) return;
   const w = 190, ht = 124, r = devicePixelRatio || 1; if (mini.width !== w * r) { mini.width = w * r; mini.height = ht * r; } if (!mini.clientWidth) return;
   const c = mini.getContext('2d'), css = getComputedStyle(document.documentElement), v = { x: -cam.x / cam.k, y: -cam.y / cam.k, w: stage.clientWidth / cam.k, h: stage.clientHeight / cam.k };
   const x0 = Math.min(size.x, v.x), y0 = Math.min(size.y, v.y), x1 = Math.max(size.x + size.w, v.x + v.w), y1 = Math.max(size.y + size.h, v.y + v.h), k = Math.min((w - 12) / (x1 - x0), (ht - 12) / (y1 - y0)), ox = (w - (x1 - x0) * k) / 2 - x0 * k, oy = (ht - (y1 - y0) * k) / 2 - y0 * k;
@@ -587,7 +594,7 @@ function toggle(id) {
 }
 let toastT; function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 3200); }
 function setView(id, keep) {
-  const v = VIEWS.find(x => x.id === id) ?? VIEWS[0]; S.view = v.id; S.model = v.model; S.dir = v.direction ?? 'right'; S.open = new Set(v.expand ?? []); S.only = v.only?.length ? v.only : null; S.focus = null; S.moved.clear(); S.flow = v.flow ?? null; S.step = 0; S.sel = null; S.types = v.types ?? null; S.off = new Set(v.layers ? Object.keys(LAYERS).filter(l => !v.layers.includes(l)) : []);
+  const v = VIEWS.find(x => x.id === id) ?? VIEWS[0]; S.view = v.id; S.model = v.model; S.dir = v.direction ?? 'right'; S.open = new Set(v.expand ?? []); S.only = v.only?.length ? v.only : null; S.focus = null; S.moved.clear(); S.flow = v.flow ?? null; S.step = 0; S.sel = null; S.types = v.types ?? null; S.minor = false; S.off = new Set(v.layers ? Object.keys(LAYERS).filter(l => !v.layers.includes(l)) : []);
   if (S.flow && S.model !== 'sequence') exposeFlow();
   if (!keep) { pos = new Map(); render({ animate: false }); if (!v.direction && S.model === 'graph') bestDirection(); drawRail(); drawPanel(); drawPlayer(); fit(false); }
 }
@@ -626,17 +633,19 @@ function isolate(id) {
 // ---------- side rail ----------
 function drawRail() {
   const m = G.meta, v = VIEWS.find(x => x.id === S.view), row = (cur, on, ...kids) => h('button', { class: 'row', 'aria-current': String(!!cur), onclick: on }, ...kids);
-  const count = l => E.filter(e => layerOf(e.type) === l).length, guesses = E.filter(e => e.confidence === 'inferred').length, starts = G.nodes.filter(n => n.entry);
+  const count = l => E.filter(e => layerOf(e.type) === l).length, guesses = E.filter(e => e.confidence === 'inferred').length, starts = G.nodes.filter(n => n.entry), minor = E.filter(e => e.minor).length, extra = FLOWS.filter(f => !VIEWS.some(x => x.flow === f.id));
+  const fold = (t, ...kids) => h('details', {}, h('summary', {}, t), ...kids);
   const check = (on, change, ...kids) => h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: on, onchange: change }), ...kids);
   const refilter = () => { if (S.model !== 'sequence') { render(); } save(); };
   $('rail').replaceChildren(...[
     h('div', {}, h('h1', {}, m.title), h('p', {}, m.summary), m.question && h('p', {}, h('b', {}, 'Question: '), m.question)),
-    h('div', {}, h('h2', {}, 'Views'), VIEWS.map(x => row(x.id === S.view && !(S.flow && S.flow !== x.flow), () => { setView(x.id); narrow(); }, h('span', {}, x.title))), v?.description && h('p', { style: 'margin:8px 0 0' }, v.description)),
-    FLOWS.length && h('div', {}, h('h2', {}, 'Walk through a flow'), FLOWS.map(f => row(S.flow === f.id, () => { setFlow(f.id); narrow(); }, h('span', {}, f.title), h('span', { class: 'n' }, f.steps.length + ' steps')))),
-    starts.length && h('div', {}, h('h2', {}, 'Where execution starts'), starts.map(n => row(false, () => { reveal(n.id); narrow(); }, h('span', { class: 'ic', style: colour(n.kind) }, icon(n.kind)), h('span', {}, n.label, crumbs(n.id) && h('small', {}, crumbs(n.id)))))),
+    h('div', {}, h('h2', {}, 'Views'), VIEWS.map(x => row(x.id === S.view && !(S.flow && S.flow !== x.flow), () => { setView(x.id); narrow(); }, h('span', {}, x.title), x.flow && h('span', { class: 'n' }, FLOWS.find(f => f.id === x.flow).steps.length + ' steps'))), v?.description && h('p', { style: 'margin:8px 0 0' }, v.description)),
+    extra.length && h('div', {}, h('h2', {}, 'Walk through a flow'), extra.map(f => row(S.flow === f.id, () => { setFlow(f.id); narrow(); }, h('span', {}, f.title), h('span', { class: 'n' }, f.steps.length + ' steps')))),
     h('div', {}, h('h2', {}, 'Relationships'), Object.entries(LAYERS).filter(([l]) => count(l)).map(([l, [t, d]]) => check(!S.off.has(l), ev => { ev.target.checked ? S.off.delete(l) : S.off.add(l); S.types = null; refilter(); }, h('i', { class: 'swatch', style: `color:var(--${l})` }), h('span', {}, t, h('small', {}, d)), h('span', { class: 'n' }, count(l)))),
+      minor > 0 && check(S.minor, ev => { S.minor = ev.target.checked; refilter(); if (S.model === 'graph') setTimeout(fit, calm ? 0 : 250); }, h('i', { class: 'swatch', style: 'color:var(--line2)' }), h('span', {}, 'Secondary', h('small', {}, 'otherwise shown on selection')), h('span', { class: 'n' }, minor)),
       guesses > 0 && check(S.guesses, ev => { S.guesses = ev.target.checked; refilter(); }, h('i', { class: 'swatch dash', style: 'color:var(--mid)' }), h('span', {}, 'Inferred', h('small', {}, 'not confirmed in source')), h('span', { class: 'n' }, guesses))),
-    h('div', {}, h('h2', {}, 'About this map'), m.coverage && h('p', {}, m.coverage), m.omitted?.length && [h('p', {}, 'Left out:'), h('ul', {}, m.omitted.map(x => h('li', {}, x)))], h('p', { style: 'margin:8px 0 0' }, `A snapshot from ${m.generated ?? 'an unknown date'}${m.commit ? ` at commit ${m.commit.slice(0, 10)}` : ''}. Expanding a node shows analysis already stored here; it does not read the code again.`), h('p', { style: 'margin:0' }, 'Scroll to pan, pinch or Ctrl/⌘ scroll to zoom, drag to rearrange.')),
+    starts.length && fold('Where execution starts', starts.map(n => row(false, () => { reveal(n.id); narrow(); }, h('span', { class: 'ic', style: colour(n.kind) }, icon(n.kind)), h('span', {}, n.label, crumbs(n.id) && h('small', {}, crumbs(n.id)))))),
+    fold('About this map', m.coverage && h('p', {}, m.coverage), m.omitted?.length && [h('p', {}, 'Left out:'), h('ul', {}, m.omitted.map(x => h('li', {}, x)))], h('p', { style: 'margin:8px 0 0' }, `A snapshot from ${m.generated ?? 'an unknown date'}${m.commit ? ` at commit ${m.commit.slice(0, 10)}` : ''}. Expanding a node shows analysis already stored here; it does not read the code again.`), h('p', { style: 'margin:0' }, 'Select a part to see its relationships, or point at a line to read it. Scroll to pan, pinch or Ctrl/⌘ scroll to zoom, drag to rearrange.')),
   ].filter(Boolean));
 }
 const narrow = () => { if (innerWidth <= 860) $('app').classList.add('norail'); };
@@ -678,8 +687,8 @@ function drawPanel() {
 function drawPlayer() {
   const p = $('player'); p.hidden = !S.flow; $('tools').style.zIndex = 5; if (!S.flow) return;
   const f = FLOWS.find(x => x.id === S.flow), st = f.steps[S.step], b = (t, on, dis, ...k) => h('button', { class: 'btn', 'aria-label': t, title: t, onclick: on, disabled: dis }, ...k), mode = (m, t) => h('button', { class: 'btn', 'aria-pressed': String(S.model === m), onclick: () => { const i = S.step; setFlow(f.id, m); goStep(i); } }, t);
-  p.replaceChildren(h('div', { class: 'line' }, h('span', { class: 't' }, f.title), mode('graph', 'Map'), mode('sequence', 'Sequence'), b('Leave this flow', endFlow, false, icon('close'))),
-    h('p', {}, h('b', {}, `${S.step + 1} of ${f.steps.length}. `), `${N.get(st.from).label}${st.to !== st.from ? ' → ' + N.get(st.to).label : ''}: ${st.label}`), h('div', { class: 'line' }, b('Previous step (←)', () => goStep(S.step - 1), S.step === 0, icon('prev'), 'Back'), b('Next step (→)', () => goStep(S.step + 1), S.step === f.steps.length - 1, 'Next', icon('next'))));
+  p.replaceChildren(...[h('div', { class: 'line' }, h('span', { class: 't' }, f.title), mode('graph', 'Map'), mode('sequence', 'Sequence'), b('Leave this flow', endFlow, false, icon('close'))),
+    S.model !== 'sequence' && h('p', {}, h('b', {}, `${S.step + 1} of ${f.steps.length}. `), `${N.get(st.from).label}${st.to !== st.from ? ' → ' + N.get(st.to).label : ''}: ${st.label}`), h('div', { class: 'line' }, S.model === 'sequence' && h('span', { class: 't' }, `Step ${S.step + 1} of ${f.steps.length}`), b('Previous step (←)', () => goStep(S.step - 1), S.step === 0, icon('prev'), 'Back'), b('Next step (→)', () => goStep(S.step + 1), S.step === f.steps.length - 1, 'Next', icon('next')))].filter(Boolean));
 }
 
 // ---------- search ----------
@@ -723,7 +732,7 @@ function restore() {
 const defs = document.querySelector('#world defs'); for (const l of Object.keys(LAYERS)) { const m = s('marker', { id: 'm-' + l, viewBox: '0 0 10 10', refX: 8.5, refY: 5, markerWidth: 11, markerHeight: 11, markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' }); m.append(s('path', l === 'structure' ? { d: 'M1.5 1.5L8.5 5 1.5 8.5', fill: 'none', stroke: 'var(--structure)', 'stroke-width': 1.5 } : { d: 'M0 .8L9.500 5 0 9.200z', fill: `var(--${l})` })); defs.append(m); }
 if (innerWidth <= 860) $('app').classList.add('norail');
 restore(); ready = true; addEventListener('hashchange', restore); new ResizeObserver(() => applyCam()).observe(stage);
-if (S.flow && S.sel === null) goStep(0); document.documentElement.dataset.ready = 'true';
+document.documentElement.dataset.ready = 'true';
 </script>
 </body>
 </html>

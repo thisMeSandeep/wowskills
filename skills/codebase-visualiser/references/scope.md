@@ -30,11 +30,13 @@ Skip levels that add nothing. A small library may go straight from modules to fu
 
 Rough sizes that stay readable:
 
-| Codebase | Nodes in total | Nodes in the first view |
+| Codebase | Nodes in total | Nodes in each view |
 | --- | --- | --- |
 | Under 30 files | 15–40 | 4–8 |
-| 30–300 files | 30–90 | 5–10 |
+| 30–300 files | 30–90 | 5–9 |
 | Larger | 50–150, with several views | 6–12 |
+
+These are ceilings, not targets. Lines crowd a picture before nodes do; [clear pictures](design.md) has the limits for both.
 
 If a group needs more than about 14 children, its children need a level of grouping.
 

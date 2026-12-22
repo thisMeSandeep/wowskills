@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractImports } from '../skills/codebase-visualiser/scripts/languages.mjs';
 import { cycles, importGraph, loadRepo, run } from '../skills/codebase-visualiser/scripts/scan.mjs';
-import { checkImports, checkSource, checkStructure } from '../skills/codebase-visualiser/scripts/graph.mjs';
+import { checkClutter, checkImports, checkSource, checkStructure } from '../skills/codebase-visualiser/scripts/graph.mjs';
 
 const skill = fileURLToPath(new URL('../skills/codebase-visualiser/', import.meta.url));
 const example = () => JSON.parse(readFileSync(join(skill, 'assets/example.json'), 'utf8'));
@@ -89,4 +89,28 @@ test('the skill runs from a copied folder whose path has spaces', t => {
   const root = repo(t, { 'x.txt': '' }), copy = join(root, 'my skills', 'codebase-visualiser'); cpSync(skill, copy, { recursive: true });
   const r = spawnSync(process.execPath, [join(copy, 'scripts/build.mjs'), join(copy, 'assets/example.json'), join(root, 'map.html'), '--root', copy], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr); assert.equal(spawnSync(process.execPath, [join(copy, 'scripts/scan.mjs'), 'overview', copy], { encoding: 'utf8' }).status, 0);
+});
+
+test('clutter is measured per picture, and minor edges do not count towards it', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e'], edges = ids.flatMap(from => ids.filter(to => to !== from).map(to => ({ from, to, type: 'calls' })));
+  const g = { nodes: ids.map(id => ({ id, label: id, kind: 'module', summary: 'Part.' })), edges, views: [{ id: 'all', title: 'All', model: 'graph' }] };
+  const out = checkClutter(g);
+  assert.match(out[0], /view "all": draws 20 lines between 5 parts; aim for 8/);
+  assert.match(out[1], /"a" \(8\)/);
+  edges.slice(8).forEach(e => { e.minor = true; });
+  assert.deepEqual(checkClutter(g), []);
+  g.nodes.forEach(n => { n.label = 'index.ts'; });
+  assert.match(checkClutter(g)[0], /5 nodes are called "index.ts"/);
+});
+
+test('clutter covers the inside of groups and wide flows', () => {
+  const kids = Array.from({ length: 13 }, (_, i) => ({ id: `k${i}`, label: `k${i}`, kind: 'module', parent: 'top', summary: 'Part.' }));
+  const g = { nodes: [{ id: 'top', label: 'Top', kind: 'app', summary: 'All.' }, ...kids], flows: [{ id: 'wide', steps: kids.slice(1).map((k, i) => ({ from: `k${i}`, to: k.id })) }] };
+  const out = checkClutter(g).join('\n');
+  assert.match(out, /inside "top": shows 13 parts/);
+  assert.match(out, /flow "wide": has 13 participants/);
+});
+
+test('the bundled example is not cluttered', () => {
+  assert.deepEqual(checkClutter(JSON.parse(readFileSync(join(skill, 'assets/example.json'), 'utf8'))), []);
 });
