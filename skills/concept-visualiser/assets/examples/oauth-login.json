@@ -1,0 +1,21 @@
+{
+  "type": "sequence",
+  "title": "How “Sign in with Google” works",
+  "takeaway": "The app never sees your password. It gets a one-time code and trades it for tokens.",
+  "note": "OAuth 2.0 authorization code flow with PKCE and OpenID Connect. Google stands for any identity provider.",
+  "actors": [
+    { "id": "user", "label": "You", "kind": "person" },
+    { "id": "app", "label": "The app", "kind": "service" },
+    { "id": "google", "label": "Google", "kind": "external" }
+  ],
+  "messages": [
+    { "phase": "Ask", "from": "user", "to": "app", "label": "Click “Sign in with Google”" },
+    { "phase": "Ask", "from": "app", "to": "user", "label": "Redirect to Google", "detail": "Carries the app's id and a hashed secret (PKCE)", "reply": true },
+    { "phase": "Prove who you are", "from": "user", "to": "google", "label": "Sign in and agree", "detail": "The password goes only to Google", "tone": "accent" },
+    { "phase": "Prove who you are", "from": "google", "to": "user", "label": "Redirect back with a code", "detail": "Short-lived and usable once", "reply": true },
+    { "phase": "Trade the code", "from": "user", "to": "app", "label": "Deliver the code" },
+    { "phase": "Trade the code", "from": "app", "to": "google", "label": "Swap code for tokens", "detail": "Sends the original secret to prove it started the login", "tone": "accent" },
+    { "phase": "Trade the code", "from": "google", "to": "app", "label": "Return tokens", "detail": "An ID token says who you are", "reply": true },
+    { "phase": "Trade the code", "from": "app", "to": "user", "label": "You are signed in", "tone": "good" }
+  ]
+}

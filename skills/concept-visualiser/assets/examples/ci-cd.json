@@ -1,0 +1,38 @@
+{
+  "type": "diagram",
+  "title": "How CI/CD ships a change",
+  "takeaway": "Every push is built and tested automatically. Only a change that passes every gate reaches users.",
+  "note": "A typical pipeline. Teams differ in whether the release needs approval (continuous delivery) or is automatic (continuous deployment).",
+  "groups": [
+    { "id": "ci", "label": "Continuous integration" },
+    { "id": "cd", "label": "Continuous delivery" }
+  ],
+  "nodes": [
+    { "id": "dev", "label": "Developer", "detail": "Pushes a small change", "kind": "person" },
+    { "id": "build", "label": "Build", "detail": "Compile and package the code", "group": "ci" },
+    { "id": "test", "label": "Test", "detail": "Unit tests, linting and security scans", "group": "ci" },
+    { "id": "pass", "label": "All checks pass?", "kind": "decision", "group": "ci" },
+    { "id": "artifact", "label": "Artifact registry", "detail": "One tested package, reused everywhere", "kind": "store" },
+    { "id": "staging", "label": "Staging", "detail": "A copy of production for final tests", "group": "cd" },
+    { "id": "approve", "label": "Release approval", "detail": "A person or a rule says go", "group": "cd" },
+    { "id": "prod", "label": "Production", "detail": "Rolled out gradually and monitored", "group": "cd", "tone": "good" }
+  ],
+  "edges": [
+    { "from": "dev", "to": "build", "label": "git push" },
+    { "from": "build", "to": "test" },
+    { "from": "test", "to": "pass" },
+    { "from": "pass", "to": "dev", "label": "no: fix it", "tone": "bad" },
+    { "from": "pass", "to": "artifact", "label": "yes: store it", "tone": "good" },
+    { "from": "artifact", "to": "staging", "label": "deploy" },
+    { "from": "staging", "to": "approve" },
+    { "from": "approve", "to": "prod", "tone": "good" }
+  ],
+  "steps": [
+    { "title": "A push starts everything", "text": "The pipeline runs on its own whenever code is pushed. Nobody has to remember to start it.", "focus": ["dev", "build"] },
+    { "title": "Build once, then test", "text": "The code becomes a package, and automated checks run against it.", "focus": ["build", "test", "pass"] },
+    { "title": "A failure goes straight back", "text": "The developer hears within minutes, while the change is still fresh. Nothing broken moves on.", "focus": ["pass", "dev"] },
+    { "title": "A pass is stored", "text": "The same tested package is used from here on, so what was tested is what ships.", "focus": ["pass", "artifact"] },
+    { "title": "Rehearse in staging", "text": "The package runs in an environment that resembles production before anyone relies on it.", "focus": ["artifact", "staging", "approve"] },
+    { "title": "Release to users", "text": "Once approved, the rollout is gradual, so a problem can be reversed early.", "focus": ["approve", "prod"] }
+  ]
+}

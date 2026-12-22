@@ -8,6 +8,7 @@ A collection of portable agent skills. Each folder under `skills/` is independen
 | [Art Forge](skills/art-forge/SKILL.md) | Procedural illustrations, posters, wallpapers and pixel art as editable JSON scenes and PNGs | Node.js 18+ with no third-party modules |
 | [Teach Me](skills/teach-me/SKILL.md) | A conversational Markdown lesson with diagrams in plain English | No extra tools required |
 | [Codebase Visualiser](skills/codebase-visualiser/SKILL.md) | An interactive map of a codebase in one HTML file, with source evidence for its relationships | Node.js 18+ with no third-party modules |
+| [Concept Visualiser](skills/concept-visualiser/SKILL.md) | Diagrams, sequence charts and step-by-step frames that explain a concept, as SVG, PNG or a clickable page | Node.js 18+ with no third-party modules. PNG needs an installed Chrome, Chromium or Edge |
 
 ## Install
 
@@ -19,6 +20,7 @@ npx skills add thisMeSandeep/wowskills --skill music-forge
 npx skills add thisMeSandeep/wowskills --skill art-forge
 npx skills add thisMeSandeep/wowskills --skill teach-me
 npx skills add thisMeSandeep/wowskills --skill codebase-visualiser
+npx skills add thisMeSandeep/wowskills --skill concept-visualiser
 npx skills add thisMeSandeep/wowskills --skill '*'
 ```
 
@@ -38,8 +40,6 @@ Rendering uses local synthesis and works offline. No API keys, subscriptions or 
 
 ## Make art
 
-![Art Forge examples](demos/art-forge/contact-sheet.png)
-
 Ask your agent to use Art Forge. For example, “Create a wide illustrated mountain lake with a coral sun, a tiny sailboat and misty teal pines. Give me the PNG and editable scene.”
 
 Render an example from the repository root with Node.js alone.
@@ -48,7 +48,7 @@ Render an example from the repository root with Node.js alone.
 node skills/art-forge/scripts/render.mjs skills/art-forge/assets/harbor.json harbor.png
 ```
 
-The renderer offers 16 layer types: shapes, ridges with forests, reflecting lakes, city skylines, glow, haze, clouds, stars and patterns. It also supports gradients, blend modes, clipping, transparency, palette reduction and composition warnings. `inspect.mjs`, `variants.mjs` and `palette.mjs` help review renders, compare seeds and work with colour. See the [scene format](skills/art-forge/references/scene.md) and the other guides in `skills/art-forge/references/`. Rendered examples are in [demos/art-forge](demos/art-forge). Render images and audio separately to pair an original cover with a track.
+The renderer offers 16 layer types: shapes, ridges with forests, reflecting lakes, city skylines, glow, haze, clouds, stars and patterns. It also supports gradients, blend modes, clipping, transparency, palette reduction and composition warnings. `inspect.mjs`, `variants.mjs` and `palette.mjs` help review renders, compare seeds and work with colour. See the [scene format](skills/art-forge/references/scene.md) and the other guides in `skills/art-forge/references/`. Render images and audio separately to pair an original cover with a track.
 
 ## Learn a topic
 
@@ -62,7 +62,23 @@ Ask your agent to use Codebase Visualiser. For example, “Map this repository a
 
 The agent surveys the code, traces the relevant paths and builds one HTML file you can open offline. Expand groups, search, follow relationships and play a flow step by step. Verified relationships quote the source line behind them, and inferred ones are marked. The map is a snapshot, so ask the agent to update it when the code changes.
 
-Open [demos/codebase-visualiser/wowskills.html](demos/codebase-visualiser/wowskills.html) in a browser to explore a map of this repository's two renderers. The [graph format](skills/codebase-visualiser/references/graph.md) describes the data behind it.
+To see a small map, build the bundled example from the repository root and open the page in a browser.
+
+```sh
+node skills/codebase-visualiser/scripts/build.mjs skills/codebase-visualiser/assets/example.json map.html --root skills/codebase-visualiser
+```
+
+The [graph format](skills/codebase-visualiser/references/graph.md) describes the data behind it.
+
+## Visualise a concept
+
+Ask your agent to use Concept Visualiser. For example, “Show me the flow of CI/CD” or “Visualise the system design of a URL shortener.”
+
+The agent decides what the picture should say and writes a short JSON description. The script places the parts, routes the arrows and warns about pictures that will be hard to read. Pictures with an order also come as a page with Back and Next. See the [picture format](skills/concept-visualiser/references/format.md), or draw a bundled example from the repository root.
+
+```sh
+node skills/concept-visualiser/scripts/draw.mjs skills/concept-visualiser/assets/examples/ci-cd.json ci-cd.html
+```
 
 ## Add a skill
 

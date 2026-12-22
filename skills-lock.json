@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "quiet-ui": {
+      "commit": "d94d3354247955bdf4e47ada3c7a349094da3fa5",
+      "computedHash": "8b145757f09c2204ae0d30050e5e93649bf9a8769007515918035277d171f78b",
+      "skillPath": "skills/quiet-ui/SKILL.md",
+      "source": "thisMeSandeep/peacedesigns",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

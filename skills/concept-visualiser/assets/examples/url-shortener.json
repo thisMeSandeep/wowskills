@@ -1,0 +1,31 @@
+{
+  "type": "diagram",
+  "title": "System design: a URL shortener",
+  "takeaway": "Links are read far more often than they are created, so redirects are answered from a cache.",
+  "note": "Assumes reads outnumber writes heavily, as is usual for link shorteners. A small service would not need the cache or the queue.",
+  "groups": [{ "id": "app", "label": "Application" }, { "id": "data", "label": "Data" }],
+  "nodes": [
+    { "id": "user", "label": "Visitor", "detail": "Opens or creates a short link", "kind": "person" },
+    { "id": "lb", "label": "Load balancer", "detail": "Spreads requests over servers", "kind": "service" },
+    { "id": "read", "label": "Redirect service", "detail": "Looks up the code and redirects", "kind": "service", "group": "app", "tone": "accent" },
+    { "id": "write", "label": "Create service", "detail": "Makes a unique short code", "kind": "service", "group": "app" },
+    { "id": "cache", "label": "Cache", "detail": "Popular links, in memory", "kind": "store", "group": "data", "tone": "accent" },
+    { "id": "db", "label": "Database", "detail": "Every code and its long URL", "kind": "store", "group": "data" },
+    { "id": "clicks", "label": "Click queue", "detail": "Counted later, so redirects stay fast", "kind": "queue", "group": "data" }
+  ],
+  "edges": [
+    { "from": "user", "to": "lb" },
+    { "from": "lb", "to": "read", "label": "GET /abc", "tone": "accent" },
+    { "from": "lb", "to": "write", "label": "POST /links" },
+    { "from": "read", "to": "cache", "label": "check first", "tone": "accent" },
+    { "from": "read", "to": "db", "label": "on a miss", "dashed": true },
+    { "from": "read", "to": "clicks", "label": "record click", "dashed": true },
+    { "from": "write", "to": "db", "label": "save link" }
+  ],
+  "steps": [
+    { "title": "Creating a link", "text": "The create service picks a code nobody else has and saves it with the long URL.", "focus": ["user", "lb", "write", "db"] },
+    { "title": "Opening a popular link", "text": "The redirect service finds the code in memory and answers without touching the database.", "focus": ["user", "lb", "read", "cache"] },
+    { "title": "Opening a rare link", "text": "On a cache miss it reads the database, then keeps the result in the cache for next time.", "focus": ["read", "cache", "db"] },
+    { "title": "Counting clicks", "text": "The click goes on a queue. The visitor does not wait for it to be counted.", "focus": ["read", "clicks"] }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "type": "frames",
+  "title": "How a hash map resizes",
+  "takeaway": "When it gets crowded, the map doubles its buckets and works out a new place for every key.",
+  "note": "Each number is the key's hash. Its bucket is the hash modulo the number of buckets. This map resizes when it is more than 75% full.",
+  "frames": [
+    { "title": "Three keys, four buckets", "text": "Each key goes in bucket hash % 4. The map is 75% full, which is the limit.", "rows": [{ "label": "4 buckets", "index": true, "cells": ["8", "5", null, "3"] }] },
+    { "title": "Adding 9 is one too many", "text": "9 % 4 is 1, so it shares a bucket with 5. Four keys in four buckets is over the limit.", "rows": [{ "label": "4 buckets", "index": true, "cells": ["8", ["5", { "text": "9", "tone": "bad" }], null, "3"] }] },
+    { "title": "Make a table twice as big", "text": "The new table starts empty. The old one is still in place.", "rows": [{ "label": "Old", "index": true, "cells": ["8", ["5", "9"], null, "3"] }, { "label": "New: 8 buckets", "index": true, "cells": [null, null, null, null, null, null, null, null] }] },
+    { "title": "Place every key again, using % 8", "text": "5 moves to bucket 5, so it no longer shares with 9. The others land where they were.", "rows": [{ "label": "New: 8 buckets", "index": true, "cells": ["8", "9", null, "3", null, { "text": "5", "tone": "good" }, null, null] }] }
+  ]
+}
