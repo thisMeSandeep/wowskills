@@ -4,6 +4,8 @@ A map fails when the reader sees everything at once. Being correct is not enough
 
 Do not write your own HTML or restyle the template. Colour, type, spacing and layout are already handled. What makes a page clear or cluttered is what you put in `graph.json`: how parts are grouped, which lines are drawn, and how things are named.
 
+The page is grey and white on purpose. A small dot on each label shows the type of relationship, and a line takes its colour only when the reader selects it, points at it or reaches it in a flow. So colour will not rescue a tangled view: it has to read well in grey.
+
 ## Plan each view first
 
 Write one sentence for each view: "After five seconds the reader knows that ___." For example, "a purchase goes through the API, then a queue, then the worker". Then:
