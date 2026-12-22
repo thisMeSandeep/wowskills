@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stage</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 Inter,"Helvetica Neue",Helvetica,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1{margin:0;font-weight:500;font-size:clamp(38px,5.2vw,68px);line-height:1.05;letter-spacing:-.035em;text-wrap:balance}
+p{margin:18px 0 28px;max-width:34em;text-wrap:pretty}
+a{display:inline-block;padding:11px 20px;border-radius:99px;font-weight:500;font-size:15px;text-decoration:none}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+/* Open the page with #bare to hide the content and measure the background alone. */
+:root:has(#bare:target) .content{visibility:hidden}
+body{padding:12px;background:#fff}
+.stage{display:flex;flex-direction:column;position:relative;isolation:isolate;overflow:hidden;border-radius:32px;min-height:calc(100svh - 24px);padding:clamp(56px,11vh,110px) 20px 0;text-align:center;color:#10192B;
+/* The sky: for a photo, put the image here and keep this gradient as the colour shown while it loads. */
+background:radial-gradient(60% 40% at 18% 46%,#fff9,#fff0),radial-gradient(50% 34% at 84% 60%,#ffeef488,#ffeef400),linear-gradient(in oklab,#A9CDEE,#DCE9F2 70%,#EEF1EE)}
+.stage p{margin-inline:auto;color:#33415A}.stage a{background:#10192B;color:#fff}
+/* Three layers: scenery behind, the product in the middle, the ground in front. The product runs to the
+   bottom edge (flex:1), so the ground always covers its end and it never floats. */
+.product{position:relative;width:min(760px,100%);flex:1;min-height:380px;margin:44px auto 0;padding:22px 22px 0;border-radius:24px 24px 0 0;background:#F7F7F8;text-align:left;box-shadow:0 30px 80px #1f3a5a22}
+.rows{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.rows div{height:92px;border-radius:14px;background:#fff;padding:14px;font-size:13px;color:#66666f}.rows b{display:block;font-size:24px;font-weight:500;color:#18181b;letter-spacing:-.02em}
+.ground{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(130px,24vh,230px);pointer-events:none}
+</style></head>
+<body><i id="bare"></i>
+<header class="stage">
+<div class="content"><h1>Every garden job, in the right week</h1><p>Tell us what you planted. We watch the season and tell you when to act.</p><a href="#">Add your garden</a></div>
+<div class="product"><div class="rows"><div>To water<b>4</b></div><div>To prune<b>2</b></div><div>Ready to pick<b>9</b></div></div></div>
+<svg class="ground" viewBox="0 0 1440 230" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="g1" x2="0" y2="1"><stop stop-color="#A8CBA0"/><stop offset="1" stop-color="#6AA565"/></linearGradient><linearGradient id="g2" x2="0" y2="1"><stop stop-color="#7DB374"/><stop offset="1" stop-color="#3F7A3D"/></linearGradient>
+<filter id="grain" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 .08  0 0 0 0 .2  0 0 0 0 .08  0 .7 0 0 -.27"/><feComposite in2="SourceAlpha" operator="in" result="n"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="n"/></feMerge></filter></defs>
+<path filter="url(#grain)" fill="url(#g1)" d="M0 150C200 120 420 128 660 96S1180 20 1440 34V230H0z"/>
+<path filter="url(#grain)" fill="url(#g2)" d="M0 168C220 186 480 192 760 172S1240 120 1440 128V230H0z"/>
+</svg></header>
+</body></html>

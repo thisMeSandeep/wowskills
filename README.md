@@ -9,6 +9,7 @@ A collection of portable agent skills. Each folder under `skills/` is independen
 | [Teach Me](skills/teach-me/SKILL.md) | A conversational Markdown lesson with diagrams in plain English | No extra tools required |
 | [Codebase Visualiser](skills/codebase-visualiser/SKILL.md) | An interactive map of a codebase in one HTML file, with source evidence for its relationships | Node.js 18+ with no third-party modules |
 | [Concept Visualiser](skills/concept-visualiser/SKILL.md) | Diagrams, sequence charts and step-by-step frames that explain a concept, as SVG, PNG or a clickable page | Node.js 18+ with no third-party modules. PNG needs an installed Chrome, Chromium or Edge |
+| [Background Designer](skills/background-designer/SKILL.md) | A background that suits the page, from plain colour to illustrated scenes, with text that stays readable | Node.js 18+ with no third-party modules |
 
 ## Install
 
@@ -21,6 +22,7 @@ npx skills add thisMeSandeep/wowskills --skill art-forge
 npx skills add thisMeSandeep/wowskills --skill teach-me
 npx skills add thisMeSandeep/wowskills --skill codebase-visualiser
 npx skills add thisMeSandeep/wowskills --skill concept-visualiser
+npx skills add thisMeSandeep/wowskills --skill background-designer
 npx skills add thisMeSandeep/wowskills --skill '*'
 ```
 
@@ -79,6 +81,18 @@ The agent decides what the picture should say and writes a short JSON descriptio
 ```sh
 node skills/concept-visualiser/scripts/draw.mjs skills/concept-visualiser/assets/examples/ci-cd.json ci-cd.html
 ```
+
+## Design a background
+
+Ask your agent to use Background Designer. For example, “Design a hero background for my sleep app” or “This page looks flat. What should its background be?”
+
+The agent decides whether the page needs plain colour, a gradient, soft folds, a pattern, an illustrated scene, a photo or a framed stage, then builds it around the text. Two scripts help: one builds and checks colour palettes, and the other measures a screenshot to confirm that text can be read on it.
+
+```sh
+node skills/background-designer/scripts/palette.mjs ramp "#93C5FD"
+```
+
+Open the pages in `skills/background-designer/assets/examples/` in a browser to see four of the techniques.
 
 ## Add a skill
 
