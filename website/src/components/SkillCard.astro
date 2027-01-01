@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import type { Skill } from '../data/skills';
+import CopyButton from './CopyButton.astro';
+import Icon from './Icon.astro';
+import Player from './Player.astro';
+import lessonLight from '../assets/shots/lesson-light.webp';
+import lessonDark from '../assets/shots/lesson-dark.webp';
+import mapLight from '../assets/shots/map-light.webp';
+import mapDark from '../assets/shots/map-dark.webp';
+import scene from '../assets/shots/scene.webp';
+
+interface Props { skill: Skill; span: number }
+const { skill, span } = Astro.props;
+const { slug, title, line } = skill;
+const diagram = '/samples/concept-visualiser/oauth-login';
+---
+<article class={`q-frame card q-span-${span}`}>
+  <div class={`q-frame__stage stage stage--${slug}`}>
+    {slug === 'music-forge' && <Player />}
+    {slug === 'art-forge' && <div class="prints" aria-hidden="true">
+      {['transit', 'bauhaus', 'ringed'].map(id => <img src={`/samples/art-forge/${id}-800.webp`} width="800" height="1067" alt="" loading="lazy" />)}
+    </div>}
+    {slug === 'teach-me' && <>
+      <Image class="when-light" src={lessonLight} alt="" widths={[550, 1100]} sizes="480px" />
+      <Image class="when-dark" src={lessonDark} alt="" widths={[550, 1100]} sizes="480px" />
+    </>}
+    {slug === 'codebase-visualiser' && <>
+      <Image class="when-light" src={mapLight} alt="" widths={[900, 1800]} sizes="(min-width: 768px) 800px, 760px" />
+      <Image class="when-dark" src={mapDark} alt="" widths={[900, 1800]} sizes="(min-width: 768px) 800px, 760px" />
+    </>}
+    {slug === 'concept-visualiser' && <>
+      <img class="when-light" src={`${diagram}.svg`} alt="" loading="lazy" />
+      <img class="when-dark" src={`${diagram}-dark.svg`} alt="" loading="lazy" />
+    </>}
+    {slug === 'background-designer' && <Image src={scene} alt="" widths={[750, 1500]} sizes="(min-width: 768px) 590px, 100vw" />}
+    {!skill.prompts.length && <p class="q-desc">{title}</p>}
+  </div>
+  <div class="card__body">
+    <div class="card__text">
+      <h3 class="q-h3"><a class="card__link" href={`/skills/${slug}/`}>{title}<Icon name="arrow" class="card__arrow" /></a></h3>
+      <p class="q-desc">{line}</p>
+    </div>
+    <CopyButton label="Copy install command" skill={slug} what={`install command for ${title}`} variant="outline" />
+  </div>
+</article>
+
+<style>
+  .card { min-width: 0; }
+  @media (hover: hover) { .card:hover { border-color: var(--q-line-2); box-shadow: var(--q-sh-sm); } }
+  .stage { flex: 1; height: 320px; min-height: 320px; }
+  .card__body { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; padding: 16px 14px 12px; }
+  .card__text { flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px; }
+  .card__link { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
+  /* The whole card opens the skill. Real controls sit above the stretched link */
+  .card__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .card__link:focus-visible { outline: none; }
+  .card:has(.card__link:focus-visible) { outline: 2px solid var(--q-accent); outline-offset: 2px; }
+  .card :global(.card__arrow) { color: var(--q-text-3); transition: transform var(--q-dur) var(--q-ease); }
+  @media (hover: hover) { .card:hover :global(.card__arrow) { transform: translateX(2px); } }
+  .card :global(.copy), .card :global(.player) { position: relative; z-index: 1; }
+
+  .stage :global(img) { position: absolute; max-width: none; height: auto; }
+  .stage--teach-me :global(img) { top: 24px; left: 24px; width: 480px; border: 1px solid var(--q-line); border-radius: var(--q-r-md) 0 0 0; box-shadow: var(--q-sh-sm); }
+  .stage--codebase-visualiser :global(img) { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left center; }
+  .stage--concept-visualiser :global(img) { top: -8px; left: 50%; width: max(108%, 560px); transform: translateX(-50%); }
+  .stage--background-designer :global(img) { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+  .prints { position: absolute; inset: 0; }
+  .prints img { top: 50%; left: 50%; width: 168px; border-radius: 6px; box-shadow: var(--q-sh-md); transition: transform var(--q-dur-2) var(--q-ease); }
+  .prints img:nth-child(1) { transform: translate(-104%, -46%) rotate(-7deg); }
+  .prints img:nth-child(3) { transform: translate(4%, -46%) rotate(7deg); }
+  .prints img:nth-child(2) { z-index: 1; transform: translate(-50%, -52%); }
+  @media (hover: hover) {
+    .card:hover .prints img:nth-child(1) { transform: translate(-112%, -46%) rotate(-9deg); }
+    .card:hover .prints img:nth-child(3) { transform: translate(12%, -46%) rotate(9deg); }
+  }
+  @media (max-width: 767px) {
+    .stage--concept-visualiser :global(img) { left: 0; transform: none; }
+    .stage--background-designer :global(img) { object-position: left center; }
+  }
+  @media (max-width: 767px) { .stage { height: 280px; min-height: 280px; } .stage--music-forge { height: auto; padding: 12px; } }
+</style>

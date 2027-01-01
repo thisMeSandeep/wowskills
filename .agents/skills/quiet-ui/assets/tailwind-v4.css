@@ -1,0 +1,100 @@
+/* ==========================================================================
+   Quiet UI — Tailwind CSS v4 preset
+   Put quiet-ui.css beside this file, then in your main stylesheet:
+
+     @import "tailwindcss";
+     @import "./tailwind-v4.css";
+
+   What you get
+   - Every .q-* component class (in the components layer, so utilities like
+     px-8 or w-full still override them).
+   - Colours:   bg-q-bg  bg-q-surface  bg-q-sunken  bg-q-raised  bg-q-fill
+                bg-q-fill-2  text-q-text  text-q-text-2  text-q-text-3
+                border-q-line  border-q-line-2  bg-q-primary  text-q-on-primary
+                bg-q-accent  text-q-accent-ink  bg-q-tint-success … bg-q-c1…c6
+   - Radius:    rounded-q-xs  rounded-q-sm  rounded-q-md  rounded-q-lg
+                rounded-q-xl  rounded-q-2xl  rounded-q-inset (frame stage)
+   - Shadow:    shadow-q-xs  shadow-q-sm  shadow-q-md  shadow-q-lg
+                shadow-q-ambient  shadow-q-primary
+   - Type:      font-q  font-q-mono   ·   Easing: ease-q  ease-q-out
+   - Helpers:   q-hairline (inset 1px line that doesn't change layout)
+                q-ring (the soft focus ring)
+   Tokens flip in dark mode and warm tone by themselves: don't add dark:
+   variants for colours, shadows or lines.
+   ========================================================================== */
+
+@import "./quiet-ui.css" layer(components);
+
+/* Class or attribute based dark mode, matching the token selectors.
+   Remove this line if your project already defines a dark variant. */
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-q-bg: var(--q-bg);
+  --color-q-surface: var(--q-surface);
+  --color-q-sunken: var(--q-sunken);
+  --color-q-raised: var(--q-raised);
+  --color-q-fill: var(--q-fill);
+  --color-q-fill-2: var(--q-fill-2);
+  --color-q-line: var(--q-line);
+  --color-q-line-2: var(--q-line-2);
+  --color-q-text: var(--q-text);
+  --color-q-text-2: var(--q-text-2);
+  --color-q-text-3: var(--q-text-3);
+  --color-q-text-4: var(--q-text-4);
+  --color-q-primary: var(--q-primary);
+  --color-q-primary-hover: var(--q-primary-hover);
+  --color-q-on-primary: var(--q-on-primary);
+  --color-q-accent: var(--q-accent);
+  --color-q-accent-hover: var(--q-accent-hover);
+  --color-q-on-accent: var(--q-on-accent);
+  --color-q-accent-ink: var(--q-accent-ink);
+  --color-q-success: var(--q-success);
+  --color-q-success-ink: var(--q-success-ink);
+  --color-q-warning: var(--q-warning);
+  --color-q-warning-ink: var(--q-warning-ink);
+  --color-q-danger: var(--q-danger);
+  --color-q-danger-ink: var(--q-danger-ink);
+  --color-q-tint-accent: var(--q-tint-accent);
+  --color-q-tint-success: var(--q-tint-success);
+  --color-q-tint-warning: var(--q-tint-warning);
+  --color-q-tint-danger: var(--q-tint-danger);
+  --color-q-tint-violet: var(--q-tint-violet);
+  --color-q-c1: var(--q-c1);
+  --color-q-c2: var(--q-c2);
+  --color-q-c3: var(--q-c3);
+  --color-q-c4: var(--q-c4);
+  --color-q-c5: var(--q-c5);
+  --color-q-c6: var(--q-c6);
+  --color-q-grid: var(--q-grid);
+
+  --radius-q-xs: var(--q-r-xs);
+  --radius-q-sm: var(--q-r-sm);
+  --radius-q-md: var(--q-r-md);
+  --radius-q-lg: var(--q-r-lg);
+  --radius-q-xl: var(--q-r-xl);
+  --radius-q-2xl: var(--q-r-2xl);
+  --radius-q-inset: calc(var(--q-r-xl) - var(--q-frame-pad));
+
+  --shadow-q-xs: var(--q-sh-xs);
+  --shadow-q-sm: var(--q-sh-sm);
+  --shadow-q-md: var(--q-sh-md);
+  --shadow-q-lg: var(--q-sh-lg);
+  --shadow-q-ambient: var(--q-sh-ambient);
+  --shadow-q-primary: var(--q-sh-primary);
+
+  --font-q: var(--q-font);
+  --font-q-mono: var(--q-font-mono);
+  --ease-q: var(--q-ease);
+  --ease-q-out: var(--q-ease-out);
+}
+
+/* A 1px line drawn inside the box: borders without changing layout */
+@utility q-hairline {
+  box-shadow: inset 0 0 0 1px var(--q-line);
+}
+
+/* The soft focus ring used by fields */
+@utility q-ring {
+  box-shadow: var(--q-ring);
+}

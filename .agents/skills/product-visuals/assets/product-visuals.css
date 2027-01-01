@@ -1,0 +1,103 @@
+/* Scope to the illustration or its containing section. */
+.pv {
+  --pv-page: #fcfbf8;
+  --pv-text: #20201e;
+  --pv-muted: #65645f;
+  --pv-edge: #deddd7;
+  --pv-surface: #fff;
+  --pv-tray: #efeee9;
+  --pv-focus: #3456ce;
+  --pv-paper: #fffef9;
+  --pv-accent: #276449;
+  --pv-ground: #d3ede1;
+  --pv-glow: #edf9ed;
+  --pv-dot: #77a994;
+  --pv-amber: #f8e6c4;
+  --pv-amber-glow: #fff6df;
+  --pv-amber-dot: #b69859;
+  --pv-lilac: #e1def9;
+  --pv-lilac-glow: #f3f0ff;
+  --pv-lilac-dot: #9588cb;
+  --pv-shadow: drop-shadow(0 2px 1px #18133726) drop-shadow(0 10px 10px #20123621);
+  --pv-radius: 22px;
+}
+:is(.dark, [data-theme="dark"]) .pv,
+.pv:is(.dark, [data-theme="dark"]),
+.pv:has([data-pv-dark]:checked) {
+  --pv-page: #161817;
+  --pv-text: #f8f7f4;
+  --pv-muted: #c4c6c1;
+  --pv-edge: #4e514e;
+  --pv-surface: #303330;
+  --pv-tray: #20231f;
+  --pv-focus: #a8bbff;
+  --pv-accent: #93e6c3;
+  --pv-ground: #16372f;
+  --pv-glow: #345749;
+  --pv-dot: #91c8ac;
+  --pv-amber: #392914;
+  --pv-amber-glow: #604522;
+  --pv-amber-dot: #e5bf82;
+  --pv-lilac: #2d2949;
+  --pv-lilac-glow: #48426d;
+  --pv-lilac-dot: #c3b8f6;
+  --pv-shadow: drop-shadow(0 2px 1px #0003) drop-shadow(0 10px 10px #0004);
+}
+.pv-frame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--pv-radius);
+  background: radial-gradient(ellipse at 50% 40%, var(--pv-glow), var(--pv-ground));
+  box-shadow: inset 0 0 0 1px #00000006;
+}
+.pv-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(var(--pv-dot) 0.75px, transparent 1px) center / 16px 16px;
+  opacity: 0.26;
+}
+.pv-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pv-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 17px;
+  border-radius: 30px;
+  background: var(--pv-surface);
+  color: var(--pv-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid var(--pv-edge);
+  box-shadow: 0 2px 2px #1c1a1010;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pv-action:hover {
+  border-color: var(--pv-muted);
+}
+.pv-action:active {
+  transform: translateY(1px);
+}
+.pv-action:focus-visible {
+  outline: 3px solid var(--pv-focus);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv-art,
+  .pv-art *,
+  .pv-action {
+    animation: none !important;
+    transition: none !important;
+  }
+}

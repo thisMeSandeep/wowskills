@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dissolve</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 Inter,"Helvetica Neue",Helvetica,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1{margin:0;font-weight:500;font-size:clamp(38px,5.2vw,68px);line-height:1.05;letter-spacing:-.035em;text-wrap:balance}
+p{margin:18px 0 28px;max-width:34em;text-wrap:pretty}
+a{display:inline-block;padding:11px 20px;border-radius:99px;font-weight:500;font-size:15px;text-decoration:none}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+/* Open the page with #bare to hide the content and measure the background alone. */
+:root:has(#bare:target) .content{visibility:hidden}
+.hero{--top:#14532A;--low:#1C8A45;--page:#fff;position:relative;isolation:isolate;overflow:hidden;min-height:100svh;display:grid;place-items:center;padding:12vh 24px 34vh;text-align:center;color:#fff;
+/* Without the script: the same colours, fading into the page. The text always sits on --top to --low. */
+background:linear-gradient(var(--top),var(--low) 62%,var(--page))}
+.hero>canvas{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+.hero p{margin-inline:auto;color:#E6FFF1}.hero a{background:#fff;color:#14331F}
+.hero .content{max-width:720px}
+</style></head>
+<body><i id="bare"></i>
+<header class="hero"><canvas aria-hidden="true"></canvas>
+<div class="content"><h1>Grow a field from a single sensor</h1><p>Soil, water and weather in one place, so you know what each row needs before it does.</p><a href="#">See a live field</a></div></header>
+<script>
+// A solid colour that breaks into a grid of tiles, then into scattered pieces, along a wave.
+const edge = x => .72 + .10 * Math.sin(x * 5.2 + .9) - .10 * x ** 4;       // where the breaking starts; keep it below the text
+const CELL = 8, DEPTH = .24;                                                 // tile size in pixels; how far the breaking spreads
+function dissolve(canvas) {
+  const W = canvas.clientWidth, H = canvas.clientHeight, r = Math.min(2, devicePixelRatio || 1), g = canvas.getContext('2d'), css = getComputedStyle(canvas.parentElement), v = n => css.getPropertyValue(n).trim();
+  let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;     // the same pattern on every visit
+  canvas.width = W * r; canvas.height = H * r; g.scale(r, r); g.fillStyle = v('--page'); g.fillRect(0, 0, W, H);
+  const fill = g.createLinearGradient(0, 0, 0, H * .85); fill.addColorStop(0, v('--top')); fill.addColorStop(1, v('--low')); g.fillStyle = fill;
+  for (let x = 0; x < W; x += CELL) for (let y = 0; y < H; y += CELL) {
+    const t = (y / H - edge(x / W)) / DEPTH, n = rand(), a = rand(), b = rand();
+    if (t <= 0) { g.fillRect(x, y, CELL + .5, CELL + .5); continue; }
+    const loose = Math.max(0, (t - .45) / .55); if (t > 1.25 || n < loose * 1.02 - (n < .004 ? 1 : 0)) continue;
+    const s = CELL * (1 - .5 * Math.min(1, t * 1.5)) * (1 - loose * .7 * a), j = loose * CELL * 2;
+    g.globalAlpha = 1 - .45 * Math.min(1, t); g.fillRect(x + (CELL - s) / 2 + (a - .5) * j, y + (CELL - s) / 2 + (b - .5) * j, s, s); g.globalAlpha = 1;
+  }
+}
+const canvas = document.querySelector('canvas'); let wait; new ResizeObserver(() => { clearTimeout(wait); wait = setTimeout(() => dissolve(canvas), 80); }).observe(canvas); dissolve(canvas);
+</script></body></html>

@@ -100,6 +100,10 @@ node skills/background-designer/scripts/palette.mjs ramp "#93C5FD"
 
 Open the pages in `skills/background-designer/assets/examples/` in a browser to see four of the techniques.
 
+## Website
+
+The site in [`website/`](website/README.md) lists every skill with its install command. It is a standalone Astro project.
+
 ## Add a skill
 
 From `skills/`, run `skills init your-skill-name` with the Vercel CLI. Keep its instructions, references and runtime resources together in that directory. From the repository root, verify discovery with `skills add . --list` before publishing.

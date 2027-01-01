@@ -1,0 +1,113 @@
+---
+import Icon from './Icon.astro';
+import { tracks } from '../data/skills';
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const notes: Record<string, string> = { electronic: 'Arcade game loop', 'first-light': 'Cinematic score', lofi: 'Lo-fi loop', 'night-shift': 'Deep house' };
+const list = ['lofi', 'night-shift', 'first-light', 'electronic'].flatMap(id => tracks.filter(t => t.id === id));
+const wave = (peaks: number[]) => peaks.map((p, i) => { const h = Math.max(3, p * 56); return `M${i * 5 + 2} ${30 - h / 2}v${h}`; }).join('');
+const width = list[0].peaks.length * 5 - 1;
+---
+<sound-player class="player">
+  {list.map((t, i) => (
+    <div class="track" data-track={`/samples/music-forge/${t.id}.mp3`} data-seconds={t.seconds} data-on={i === 0 ? '' : undefined}>
+      <button type="button" class="q-btn q-btn--icon track__play" aria-label={`Play ${t.title}`} data-title={t.title}>
+        <Icon name="play" class="is-play" /><Icon name="pause" class="is-pause" />
+      </button>
+      <div class="track__name"><strong>{t.title}</strong><span>{notes[t.id]}</span></div>
+      <div class="track__wave">
+        <svg viewBox={`0 0 ${width} 60`} preserveAspectRatio="none" aria-hidden="true"><path d={wave(t.peaks)} /></svg>
+        <svg class="track__done" viewBox={`0 0 ${width} 60`} preserveAspectRatio="none" aria-hidden="true"><path d={wave(t.peaks)} /></svg>
+        <input type="range" min="0" max={t.seconds} step="0.1" value="0" aria-label={`Position in ${t.title}`} />
+      </div>
+      <span class="track__time q-num">{clock(t.seconds)}</span>
+    </div>
+  ))}
+</sound-player>
+
+<style>
+  .player { display: flex; flex-direction: column; width: 100%; border: 1px solid var(--q-line); border-radius: var(--q-r-md); background: var(--q-surface); box-shadow: var(--q-sh-sm); }
+  .track { --done: 0%; display: grid; grid-template-columns: auto 128px minmax(0, 1fr) 36px; align-items: center; gap: 14px; padding: 12px 16px 12px 12px; }
+  .track + .track { border-top: 1px solid var(--q-line); }
+  .track__play { position: relative; }
+  .track__play :global(.is-pause), .track[data-playing] :global(.is-play) { display: none; }
+  .track[data-playing] :global(.is-pause) { display: block; }
+  .track[data-playing] .track__play { background: var(--q-primary); color: var(--q-on-primary); }
+  .track__name { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+  .track__name strong { font-size: 14px; font-weight: 500; color: var(--q-text); }
+  .track__name span, .track__time { font-size: 12px; color: var(--q-text-3); }
+  .track__time { text-align: right; }
+  .track__wave { position: relative; height: 36px; }
+  .track__wave svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .track__wave path { fill: none; stroke: var(--q-text-4); stroke-opacity: .55; stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .track__done { clip-path: inset(0 calc(100% - var(--done)) 0 0); }
+  .track__done path { stroke: var(--q-accent); stroke-opacity: 1; }
+  .track__wave input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .track__wave:has(input:focus-visible) { outline: 2px solid var(--q-accent); outline-offset: 2px; border-radius: 6px; }
+  @media (max-width: 560px) {
+    .track { grid-template-columns: auto minmax(0, 1fr) 36px; row-gap: 8px; }
+    .track__wave { grid-column: 1 / -1; grid-row: 2; height: 28px; margin-left: 4px; }
+  }
+</style>
+
+<script>
+  const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+  class SoundPlayer extends HTMLElement {
+    audio = new Audio();
+    current: HTMLElement | null = null;
+    frame = 0;
+
+    connectedCallback() {
+      this.audio.preload = 'none';
+      for (const track of this.querySelectorAll<HTMLElement>('.track')) {
+        track.querySelector('button')!.addEventListener('click', () => this.toggle(track));
+        track.querySelector('input')!.addEventListener('input', e => this.seek(track, Number((e.target as HTMLInputElement).value)));
+      }
+      this.audio.addEventListener('play', () => this.show(true));
+      this.audio.addEventListener('pause', () => this.show(false));
+      this.audio.addEventListener('ended', () => { if (this.current) this.draw(this.current, 0); });
+      this.audio.addEventListener('error', () => this.show(false));
+    }
+    disconnectedCallback() { this.audio.pause(); cancelAnimationFrame(this.frame); }
+
+    load(track: HTMLElement) {
+      if (this.current === track) return;
+      this.audio.pause();
+      if (this.current) { this.show(false); this.draw(this.current, 0); }
+      this.current = track;
+      this.audio.src = track.dataset.track!;
+    }
+    toggle(track: HTMLElement) {
+      if (this.current === track && !this.audio.paused) return this.audio.pause();
+      this.load(track);
+      // Pressing another track cancels this one, which rejects its promise. That is expected.
+      this.audio.play().catch(() => {});
+    }
+    seek(track: HTMLElement, time: number) {
+      const fresh = this.current !== track;
+      this.load(track);
+      const go = () => { this.audio.currentTime = time; };
+      if (fresh || this.audio.readyState === 0) { this.audio.addEventListener('loadedmetadata', go, { once: true }); this.audio.play().catch(() => {}); }
+      else go();
+      this.draw(track, time);
+    }
+    show(playing: boolean) {
+      if (!this.current) return;
+      const button = this.current.querySelector('button')!;
+      this.current.toggleAttribute('data-playing', playing);
+      button.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} ${button.dataset.title}`);
+      cancelAnimationFrame(this.frame);
+      if (!playing) return;
+      const step = () => { if (this.current && this.audio.readyState > 0) this.draw(this.current, this.audio.currentTime); this.frame = requestAnimationFrame(step); };
+      step();
+    }
+    draw(track: HTMLElement, time: number) {
+      const total = Number(track.dataset.seconds), input = track.querySelector('input')!;
+      track.style.setProperty('--done', `${Math.min(100, (time / total) * 100)}%`);
+      input.value = String(time);
+      input.setAttribute('aria-valuetext', `${clock(time)} of ${clock(total)}`);
+      track.querySelector('.track__time')!.textContent = clock(time || total);
+    }
+  }
+  customElements.define('sound-player', SoundPlayer);
+</script>

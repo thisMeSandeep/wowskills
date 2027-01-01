@@ -1,0 +1,90 @@
+---
+import Base from '../../layouts/Base.astro';
+import CopyButton from '../../components/CopyButton.astro';
+import Icon from '../../components/Icon.astro';
+import InstallPanel from '../../components/InstallPanel.astro';
+import Player from '../../components/Player.astro';
+import SampleViewer from '../../components/SampleViewer.astro';
+import { REPO } from '../../data/install';
+import { artwork, skills, type Skill } from '../../data/skills';
+
+export const getStaticPaths = () => skills.map(skill => ({ params: { slug: skill.slug }, props: { skill } }));
+const { skill } = Astro.props as { skill: Skill };
+const others = skills.filter(s => s.slug !== skill.slug);
+---
+<Base title={`${skill.title}: WowSkills`} description={skill.line}>
+  <div class="q-container page">
+    <header class="intro">
+      <nav aria-label="Breadcrumb"><ol class="q-crumbs"><li><a href="/#skills">Skills</a></li><li><span aria-current="page">{skill.title}</span></li></ol></nav>
+      <h1 class="q-h1">{skill.title}</h1>
+      <p class="q-lead">{skill.lead}</p>
+    </header>
+
+    <aside class="side">
+      <InstallPanel skill={skill.slug} heading="Install" />
+      <p class="q-small">The skill runs on Node.js 18 or later with no other packages. The installer needs 22.20. {skill.needs} <a href={`https://github.com/${REPO}/tree/main/skills/${skill.slug}`}>Read the source</a></p>
+    </aside>
+
+    <div class="main">
+      {skill.slug === 'music-forge' && <section><h2 class="q-h3">Listen</h2><Player /></section>}
+      {skill.slug === 'art-forge' && <section>
+        <h2 class="q-h3">Made with Art Forge</h2>
+        <ul class="gallery">{artwork.map(a => (
+          <li style={`--ratio:${a.width / a.height}`}><a href={`/samples/art-forge/${a.id}.webp`} target="_blank" rel="noopener">
+            <img src={`/samples/art-forge/${a.id}-800.webp`} width={a.width} height={a.height} alt={`${a.title}, full size`} loading="lazy" />
+          </a></li>
+        ))}</ul>
+      </section>}
+      {skill.samples && <section><h2 class="q-h3">See a result</h2><SampleViewer samples={skill.samples} title={skill.title} /></section>}
+
+      {skill.prompts.length > 0 && <section>
+        <h2 class="q-h3">Things to ask</h2>
+        <ul class="prompts">{skill.prompts.map(p => <li><p>{p}</p><CopyButton text={p} what="example request" /></li>)}</ul>
+      </section>}
+    </div>
+  </div>
+
+  <nav class="q-container more" aria-labelledby="more-title">
+    <h2 class="q-h3" id="more-title">More skills</h2>
+    <ul>{others.map(o => <li><a href={`/skills/${o.slug}/`}><strong>{o.title}</strong><span>{o.line}</span><Icon name="arrow" /></a></li>)}</ul>
+  </nav>
+</Base>
+
+<style>
+  .page { display: grid; gap: 32px 48px; padding-block: 32px 96px; }
+  .page > * { min-width: 0; }
+  .intro { display: flex; flex-direction: column; gap: 14px; }
+  .intro h1 { margin-top: 14px; }
+  .intro .q-lead { max-width: 600px; }
+  .side > p { margin: 14px 4px 0; }
+  .side > p a { color: var(--q-text); text-underline-offset: 3px; }
+  .main { display: flex; flex-direction: column; gap: 56px; }
+  .main section { display: flex; flex-direction: column; gap: 16px; }
+  @media (min-width: 1000px) {
+    .page { grid-template-columns: minmax(0, 1fr) 410px; grid-template-rows: auto 1fr; padding-top: 48px; row-gap: 40px; }
+    .side { grid-column: 2; grid-row: 1 / 3; }
+    .side { position: sticky; top: 84px; align-self: start; }
+    .main { grid-column: 1; }
+  }
+
+  /* Rows that share one height, whatever the shape of each picture */
+  .gallery { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .gallery li { flex: var(--ratio) 1 calc(var(--ratio) * 135px); }
+  .gallery a { display: block; border-radius: 10px; overflow: hidden; }
+  .gallery img { display: block; width: 100%; height: 100%; aspect-ratio: var(--ratio); object-fit: cover; }
+
+  .prompts { margin: 0; padding: 0; list-style: none; border: 1px solid var(--q-line); border-radius: var(--q-r-lg); }
+  .prompts li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 10px 12px 18px; }
+  .prompts li + li { border-top: 1px solid var(--q-line); }
+  .prompts p { margin: 0; color: var(--q-text-2); text-wrap: pretty; }
+
+  .more { padding-bottom: 96px; }
+  .more ul { margin: 16px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--q-line); }
+  .more li { border-bottom: 1px solid var(--q-line); }
+  .more a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 24px; padding: 14px 0; color: var(--q-text-3); text-decoration: none; }
+  .more strong { font-weight: 500; color: var(--q-text); }
+  .more span { grid-row: 2; font-size: 14px; }
+  .more a :global(svg) { grid-column: 2; grid-row: 1 / 3; transition: transform var(--q-dur) var(--q-ease); }
+  .more a:hover :global(svg) { transform: translateX(2px); color: var(--q-text); }
+  @media (min-width: 768px) { .more a { grid-template-columns: 220px 1fr auto; } .more span { grid-column: 2; grid-row: 1; } .more a :global(svg) { grid-column: 3; grid-row: 1; } }
+</style>

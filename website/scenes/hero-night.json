@@ -1,0 +1,18 @@
+{
+  "title": "Hero, night", "notes": "The same valley after dark, for the dark theme.",
+  "width": 2000, "height": 1125, "seed": 2207, "grain": 0.06, "interpolate": "oklab",
+  "background": ["#0d1420", "#14202c", "#223540"],
+  "layers": [
+    {"type": "stars", "name": "stars", "count": 110, "color": "#dfe9ee", "opacity": 0.4},
+    {"type": "glow", "name": "moon haze", "x": 0.87, "y": 0.27, "radius": 0.4, "falloff": 1.8, "color": "#8fb0b8", "opacity": 0.28},
+    {"type": "orb", "name": "moon", "x": 0.87, "y": 0.27, "radius": 0.05, "color": "#f3ead2"},
+    {"type": "ridge", "name": "far range", "profile": [0.5, 0.45, 0.55, 0.53, 0.56, 0.47, 0.52], "roughness": 0.06, "color": "#2d444e", "trees": 0.02},
+    {"type": "haze", "name": "far mist", "y": 0.6, "height": 0.16, "wisps": 0.4, "color": "#38525b", "opacity": 0.6},
+    {"type": "ridge", "name": "mid range", "profile": [0.58, 0.63, 0.66, 0.62, 0.6, 0.55], "roughness": 0.05, "color": "#22363f", "trees": 0.035},
+    {"type": "haze", "name": "mid mist", "y": 0.72, "height": 0.16, "wisps": 0.5, "color": "#2f4750", "opacity": 0.6},
+    {"type": "ridge", "name": "near range", "profile": [0.7, 0.76, 0.74, 0.78, 0.71], "roughness": 0.04, "color": "#182830", "trees": 0.06, "forest": "round"},
+    {"type": "haze", "name": "valley fog", "y": 0.84, "height": 0.14, "wisps": 0.7, "scale": 0.15, "color": "#263b43", "opacity": 0.55},
+    {"type": "ridge", "name": "foreground", "profile": [0.82, 0.9, 0.95, 0.92, 0.84], "roughness": 0.03, "color": "#0f1a20", "trees": 0.12},
+    {"type": "ridge", "name": "frame trees", "profile": [0.86, 1.08, 1.2, 1.12, 0.9], "roughness": 0.02, "color": "#090f13", "trees": 0.24}
+  ]
+}

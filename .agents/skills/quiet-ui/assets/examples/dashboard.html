@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halden — operations overview (Quiet UI example)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../quiet-ui.css">
+<style>
+  /* Page-specific layout only. Every visual style comes from quiet-ui.css */
+  body { margin: 0; }
+  .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+  .layout > aside { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; overflow-y: auto; }
+  .layout > aside .q-sidebar { max-width: none; flex: 1; }
+  .sheet { margin: 8px 8px 8px 0; padding: clamp(20px, 3vw, 32px); border: 1px solid var(--q-line); border-radius: var(--q-r-lg); background: var(--q-surface); min-width: 0; }
+  .topbar { display: none; }
+  .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+  .kpis { display: grid; gap: 12px; }
+  @media (min-width: 480px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1000px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .row-2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+  .row-3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+  .wide { margin-top: 12px; }
+  .user { display: flex; align-items: center; gap: 10px; margin: 8px 12px 12px; padding: 8px; border-radius: var(--q-r-md); }
+  .user:hover { background: var(--q-fill); }
+  @media (max-width: 1080px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .layout > aside { display: none; }
+    .topbar { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px 0 16px; }
+    .sheet { margin: 0 8px 8px; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M6 9v3a3 3 0 0 0 3 3h6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-3-5.5"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-11 5.5"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" stroke="none"/><path d="M8 7v10M16 7v10M8 12h8" stroke="var(--q-bg)" stroke-width="2.4"/></symbol>
+  </defs>
+</svg>
+
+<div class="q-root q-app">
+  <div class="topbar">
+    <a class="q-brand" href="#"><svg><use href="#i-mark"/></svg>Halden</a>
+    <span class="q-spacer"></span>
+    <button class="q-btn q-btn--ghost q-btn--icon" aria-label="Search"><svg class="q-icon"><use href="#i-search"/></svg></button>
+    <button class="q-btn q-btn--ghost q-btn--icon" aria-label="Open navigation"><svg class="q-icon"><use href="#i-menu"/></svg></button>
+  </div>
+
+  <div class="layout">
+    <aside>
+      <nav class="q-sidebar" aria-label="Workspace">
+        <a class="q-brand" href="#" style="padding:6px 10px 14px;margin:0"><svg><use href="#i-mark"/></svg>Halden</a>
+        <div class="q-field-wrap" style="margin-bottom:10px">
+          <svg class="q-icon"><use href="#i-search"/></svg>
+          <input class="q-field q-search" type="search" placeholder="Search" aria-label="Search" style="height:32px;font-size:13px">
+          <span class="q-kbd">⌘K</span>
+        </div>
+        <a class="q-side-item" href="#" aria-current="page"><svg class="q-icon"><use href="#i-home"/></svg>Overview</a>
+        <a class="q-side-item" href="#"><svg class="q-icon"><use href="#i-inbox"/></svg>Inbox<span class="q-side-item__count">12</span></a>
+        <a class="q-side-item" href="#"><svg class="q-icon"><use href="#i-flow"/></svg>Pipelines<span class="q-side-item__count">8</span></a>
+        <a class="q-side-item" href="#"><svg class="q-icon"><use href="#i-chart"/></svg>Reports</a>
+        <a class="q-side-item" href="#"><svg class="q-icon"><use href="#i-users"/></svg>Team</a>
+        <div class="q-sidebar__label">Projects</div>
+        <a class="q-side-item" href="#"><span class="q-swatch" style="--_c:var(--q-c1)"></span>Billing sync<span class="q-side-item__count">3</span></a>
+        <a class="q-side-item" href="#"><span class="q-swatch" style="--_c:var(--q-c3)"></span>Search index</a>
+        <a class="q-side-item" href="#"><span class="q-swatch" style="--_c:var(--q-c5)"></span>Data export</a>
+        <span class="q-spacer"></span>
+        <a class="q-side-item" href="#"><svg class="q-icon"><use href="#i-gear"/></svg>Settings</a>
+        <button class="q-side-item" style="border:0;background:none;font:inherit;width:100%" id="themeBtn"><svg class="q-icon"><use href="#i-moon"/></svg>Dark mode</button>
+      </nav>
+      <div class="user">
+        <span class="q-avatar" data-hue="1">AR</span>
+        <div style="min-width:0;flex:1"><div class="q-list__title q-clamp-1">Ana Ruiz</div><div class="q-micro q-clamp-1">Northfold · Admin</div></div>
+      </div>
+    </aside>
+
+    <main class="sheet">
+      <div class="page-head">
+        <div>
+          <ol class="q-crumbs"><li><a href="#">Northfold</a></li><li aria-current="page">Overview</li></ol>
+          <h1 class="q-h2" style="margin-top:10px">Operations overview</h1>
+          <p class="q-desc" style="margin-top:4px">All pipelines across 3 regions · updated 2 minutes ago</p>
+        </div>
+        <div class="q-row">
+          <div class="q-seg" role="tablist" aria-label="Period"><button role="tab" aria-selected="false">7d</button><button role="tab" aria-selected="true">30d</button><button role="tab" aria-selected="false">90d</button></div>
+          <button class="q-btn q-btn--outline"><svg class="q-icon"><use href="#i-download"/></svg>Export</button>
+          <button class="q-btn q-btn--primary"><svg class="q-icon"><use href="#i-plus"/></svg>New pipeline</button>
+        </div>
+      </div>
+
+      <!-- KPI row: label → metric + delta → a whisper of chart -->
+      <section class="kpis" aria-label="Key numbers">
+        <div class="q-card">
+          <div class="q-row q-small" style="--gap:6px"><svg class="q-icon"><use href="#i-bolt"/></svg>Runs</div>
+          <div class="q-metric" style="margin-top:8px"><span class="q-metric__value">48,210</span><span class="q-delta">+12.4%</span></div>
+          <div class="q-bars q-bars--bare q-bars--spark" style="--h:28px;--_c:var(--q-c1);margin-top:14px" aria-hidden="true"><span style="--v:40%"></span><span style="--v:52%"></span><span style="--v:45%"></span><span style="--v:60%"></span><span style="--v:58%"></span><span style="--v:72%"></span><span style="--v:66%"></span><span style="--v:80%"></span><span style="--v:76%"></span><span style="--v:92%"></span><span style="--v:88%"></span><span style="--v:100%"></span></div>
+        </div>
+        <div class="q-card">
+          <div class="q-row q-small" style="--gap:6px"><svg class="q-icon"><use href="#i-check"/></svg>Success rate</div>
+          <div class="q-metric" style="margin-top:8px"><span class="q-metric__value">99.2%</span><span class="q-delta">+0.3</span></div>
+          <div class="q-progress" style="margin-top:26px" role="progressbar" aria-label="Success rate" aria-valuenow="99.2" aria-valuemin="0" aria-valuemax="100"><span style="--value:99.2%;--_c:var(--q-c4)"></span></div>
+        </div>
+        <div class="q-card">
+          <div class="q-row q-small" style="--gap:6px"><svg class="q-icon"><use href="#i-clock"/></svg>Median duration</div>
+          <div class="q-metric" style="margin-top:8px"><span class="q-metric__value">4m 12s</span><span class="q-delta q-delta--down">+18s</span></div>
+          <div class="q-bars q-bars--bare q-bars--spark" style="--h:28px;--_c:var(--q-c2);margin-top:14px" aria-hidden="true"><span style="--v:70%"></span><span style="--v:64%"></span><span style="--v:72%"></span><span style="--v:68%"></span><span style="--v:75%"></span><span style="--v:71%"></span><span style="--v:80%"></span><span style="--v:78%"></span><span style="--v:84%"></span><span style="--v:79%"></span><span style="--v:88%"></span><span style="--v:90%"></span></div>
+        </div>
+        <div class="q-card">
+          <div class="q-row q-small" style="--gap:6px"><svg class="q-icon"><use href="#i-alert"/></svg>Open incidents</div>
+          <div class="q-metric" style="margin-top:8px"><span class="q-metric__value">2</span><span class="q-delta q-delta--flat">same</span></div>
+          <div class="q-row" style="--gap:6px;margin-top:20px"><span class="q-badge q-badge--danger">1 critical</span><span class="q-badge q-badge--warning">1 minor</span></div>
+        </div>
+      </section>
+
+      <div class="row-2">
+        <!-- Chart card: header, grey plot well, white stat tiles -->
+        <section class="q-card" style="padding:8px" aria-labelledby="vol-t">
+          <div class="q-card-head" style="padding:12px 12px 0;margin-bottom:12px">
+            <div>
+              <h2 class="q-h3" id="vol-t">Processed volume</h2>
+              <div class="q-metric" style="margin-top:6px"><span class="q-metric__value">1.84 TB</span><span class="q-delta">+9.1%</span></div>
+            </div>
+            <ul class="q-legend" style="margin-top:4px"><li><span class="q-swatch" style="--_c:var(--q-c1)"></span>EU</li><li><span class="q-swatch" style="--_c:var(--q-c2)"></span>US</li><li><span class="q-swatch" style="--_c:var(--q-c4)"></span>APAC</li></ul>
+          </div>
+          <div class="q-panel" style="padding:16px 16px 12px">
+            <div class="q-plot" style="--h:190px" role="img" aria-label="Processed volume by region over 30 days, rising for all three regions; EU largest at 820 GB">
+              <div class="q-plot__y" aria-hidden="true"><span>900</span><span>600</span><span>300</span><span>0</span></div>
+              <div class="q-plot__area">
+                <svg class="q-chart" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--q-c1)" stop-opacity=".22"/><stop offset="1" stop-color="var(--q-c1)" stop-opacity="0"/></linearGradient>
+                    <linearGradient id="g2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--q-c2)" stop-opacity=".18"/><stop offset="1" stop-color="var(--q-c2)" stop-opacity="0"/></linearGradient>
+                  </defs>
+                  <line class="grid" x1="0" x2="100" y1="0" y2="0"/><line class="grid" x1="0" x2="100" y1="33.33" y2="33.33"/><line class="grid" x1="0" x2="100" y1="66.67" y2="66.67"/><line class="grid" x1="0" x2="100" y1="100" y2="100"/>
+                  <path class="area" fill="url(#g1)" d="M0 52 C8 50 14 46 22 47 S36 40 44 38 S58 34 66 30 S82 22 90 16 S98 10 100 9 L100 100 L0 100Z"/>
+                  <path class="line" stroke="var(--q-c1)" d="M0 52 C8 50 14 46 22 47 S36 40 44 38 S58 34 66 30 S82 22 90 16 S98 10 100 9"/>
+                  <path class="area" fill="url(#g2)" d="M0 70 C8 69 14 66 22 67 S36 62 44 60 S58 58 66 55 S82 50 90 47 S98 44 100 43 L100 100 L0 100Z"/>
+                  <path class="line" stroke="var(--q-c2)" d="M0 70 C8 69 14 66 22 67 S36 62 44 60 S58 58 66 55 S82 50 90 47 S98 44 100 43"/>
+                  <path class="line" stroke="var(--q-c4)" d="M0 86 C8 86 14 84 22 85 S36 82 44 80 S58 79 66 77 S82 74 90 72 S98 70 100 70"/>
+                </svg>
+                <span class="q-plot__rule" style="left:66%"></span>
+                <span class="q-plot__dot" style="left:66%;top:30%;--_c:var(--q-c1)"></span>
+                <div class="q-tooltip q-tooltip--data" style="position:absolute;left:calc(66% + 12px);top:6%;white-space:nowrap" aria-hidden="true">
+                  <div class="q-micro">Day 20</div>
+                  <div class="q-row q-num" style="--gap:6px;font-size:13px"><span class="q-swatch" style="--_c:var(--q-c1)"></span>EU <strong style="font-weight:500;margin-left:auto;padding-left:12px">630 GB</strong></div>
+                </div>
+              </div>
+              <div class="q-axis" aria-hidden="true" style="justify-content:space-between"><span style="flex:none">Day 1</span><span style="flex:none">Day 10</span><span style="flex:none">Day 20</span><span style="flex:none">Day 30</span></div>
+            </div>
+            <div class="q-grid" style="--min:120px;--gap:6px;margin-top:14px">
+              <div class="q-stat"><span class="q-stat__label"><span class="q-swatch" style="--_c:var(--q-c1)"></span>EU</span><span class="q-stat__value">820 GB</span></div>
+              <div class="q-stat"><span class="q-stat__label"><span class="q-swatch" style="--_c:var(--q-c2)"></span>US</span><span class="q-stat__value">510 GB</span></div>
+              <div class="q-stat"><span class="q-stat__label"><span class="q-swatch" style="--_c:var(--q-c4)"></span>APAC</span><span class="q-stat__value">270 GB</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Usage: progress rows and a stacked meter -->
+        <section class="q-card" aria-labelledby="use-t">
+          <div class="q-card-head">
+            <div><h2 class="q-h3" id="use-t">Plan usage</h2><p class="q-desc">Resets in 9 days</p></div>
+            <span class="q-badge q-badge--accent"><svg class="q-icon"><use href="#i-bolt"/></svg>Scale</span>
+          </div>
+          <div class="q-stack" style="--gap:18px">
+            <div>
+              <div class="q-row q-small" style="justify-content:space-between;margin-bottom:8px"><span style="color:var(--q-text)">Compute hours</span><span class="q-num">612 / 1,000</span></div>
+              <div class="q-progress"><span style="--value:61%;--_c:var(--q-c1)"></span></div>
+            </div>
+            <div>
+              <div class="q-row q-small" style="justify-content:space-between;margin-bottom:8px"><span style="color:var(--q-text)">Storage</span><span class="q-num">1.8 / 2 TB</span></div>
+              <div class="q-progress"><span style="--value:90%;--_c:var(--q-warning)"></span></div>
+              <p class="q-micro" style="margin:6px 0 0;color:var(--q-warning-ink)">Close to the limit</p>
+            </div>
+            <div>
+              <div class="q-row q-small" style="justify-content:space-between;margin-bottom:8px"><span style="color:var(--q-text)">Seats</span><span class="q-num">14 / 20</span></div>
+              <div class="q-progress"><span style="--value:70%"></span></div>
+            </div>
+            <hr class="q-divider">
+            <div>
+              <div class="q-small" style="color:var(--q-text);margin-bottom:8px">Spend by project</div>
+              <div class="q-meter" aria-hidden="true"><span style="--value:46%;--_c:var(--q-c1)"></span><span style="--value:28%;--_c:var(--q-c3)"></span><span style="--value:14%;--_c:var(--q-c5)"></span></div>
+              <ul class="q-legend" style="margin-top:10px"><li><span class="q-swatch" style="--_c:var(--q-c1)"></span>Billing 46%</li><li><span class="q-swatch" style="--_c:var(--q-c3)"></span>Search 28%</li><li><span class="q-swatch" style="--_c:var(--q-c5)"></span>Export 14%</li></ul>
+            </div>
+            <button class="q-btn q-btn--block">Manage plan</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Table card. Opens on what needs someone: failing first. Search, chips, select and headers all work (quiet-table.js) -->
+      <section class="q-card q-card--flush wide" aria-labelledby="pl-t" data-table>
+        <div class="q-row" style="--gap:12px;padding:16px 16px 12px"><h2 class="q-h3" id="pl-t">Pipelines</h2><span class="q-badge q-num" data-table-count role="status">8</span></div>
+        <div class="q-toolbar">
+          <div class="q-field-wrap"><svg class="q-icon"><use href="#i-search"/></svg><input class="q-field" type="search" placeholder="Search pipeline, owner or status" aria-label="Search pipelines" data-table-search></div>
+          <button class="q-chip" aria-pressed="true" data-table-filter="status" value="">All</button>
+          <button class="q-chip" aria-pressed="false" data-table-filter="status" value="failing"><span class="q-dot" style="--_c:var(--q-danger)"></span>Failing</button>
+          <button class="q-chip" aria-pressed="false" data-table-filter="status" value="queued"><span class="q-dot" style="--_c:var(--q-warning)"></span>Queued</button>
+          <button class="q-chip" aria-pressed="false" data-table-filter="status" value="running"><span class="q-dot"></span>Running</button>
+          <select class="q-field q-select" aria-label="Owner" data-table-filter="owner"><option value="">Any owner</option><option>Ana Ruiz</option><option>Jun Li</option><option>Marco Keller</option><option>Priya Nair</option></select>
+          <button class="q-btn q-btn--ghost q-btn--sm" data-table-clear hidden>Clear</button>
+        </div>
+        <div class="q-table-wrap">
+          <table class="q-table q-table--inset q-table--hover">
+            <thead><tr><th><button class="q-sort">Pipeline</button></th><th aria-sort="descending" data-first="descending"><button class="q-sort">Status</button></th><th><button class="q-sort">Owner</button></th><th data-first="descending"><button class="q-sort">Last run</button></th><th class="q-num" data-first="descending"><button class="q-sort">Runs</button></th><th style="min-width:160px" data-first="descending"><button class="q-sort">Share of runs</button></th><th><span class="q-sr">Actions</span></th></tr></thead>
+            <tbody>
+              <tr data-status="failing" data-owner="Priya Nair" data-attention="danger"><td class="q-cell-strong"><span class="q-row" style="--gap:8px"><span class="q-swatch" style="--_c:var(--q-c3)"></span><span data-search>Search reindex</span></span></td><td data-value="4"><span class="q-badge q-badge--danger"><span data-search>Failing</span></span></td><td data-value="Priya Nair"><span class="q-row" style="--gap:8px"><span class="q-avatar q-avatar--sm" data-hue="2" aria-hidden="true">PN</span><span data-search>Priya Nair</span></span></td><td data-value="-12">12 min ago</td><td class="q-num" data-value="12032">12,032</td><td data-value="25"><div class="q-row" style="--gap:10px;flex-wrap:nowrap"><div class="q-progress" style="flex:1" aria-hidden="true"><span style="--value:25%;--_c:var(--q-c3)"></span></div><span class="q-num" style="min-width:3ch">25%</span></div></td><td style="text-align:right"><button class="q-btn q-btn--ghost q-btn--icon q-btn--sm" aria-label="Actions for Search reindex"><svg class="q-icon"><use href="#i-more"/></svg></button></td></tr>
+              <tr data-status="failing" data-owner="Jun Li" data-attention="danger"><td class="q-cell-strong"><span class="q-row" style="--gap:8px"><span class="q-swatch" style="--_c:var(--q-c1)"></span><span data-search>Card retries</span></span></td><td data-value="4"><span class="q-badge q-badge--danger"><span data-search>Failing</span></span></td><td data-value="Jun Li"><span class="q-row" style="--gap:8px"><span class="q-avatar q-avatar--sm" data-hue="3" aria-hidden="true">JL</span><span data-search>Jun Li</span></span></td><td data-value="-134">2 h ago</td><td class="q-num" data-value="1204">1,204</td><td data-value="3"><div class="q-row" style="--gap:10px;flex-wrap:nowrap"><div class="q-progress" style="flex:1" aria-hidden="true"><span style="--value:3%;--_c:var(--q-c1)"></span></div><span class="q-num" style="min-width:3ch">3%</span></div></td><td style="text-align:right"><button class="q-btn q-btn--ghost q-btn--icon q-btn--sm" aria-label="Actions for Card retries"><svg class="q-icon"><use href="#i-more"/></svg></button></td></tr>
+              <tr data-status="queued" data-owner="Marco Keller"><td class="q-cell-strong"><span class="q-row" style="--gap:8px"><span class="q-swatch" style="--_c:var(--q-c5)"></span><span data-search>Nightly export</span></span></td><td data-value="3"><span class="q-badge q-badge--warning"><span data-search>Queued</span></span></td><td data-value="Marco Keller"><span class="q-row" style="--gap:8px"><span class="q-avatar q-avatar--sm" data-hue="5" aria-hidden="true">MK</span><span data-search>Marco Keller</span></span></td><td data-value="-185">3 h ago</td><td class="q-num" data-value="7118">7,118</td><td data-value="15"><div class="q-row" style="--gap:10px;flex-wrap:nowrap"><div class="q-progress" style="flex:1" aria-hidden="true"><span style="--value:15%;--_c:var(--q-c5)"></span></div><span class="q-num" style="min-width:3ch">15%</span></div></td><td style="text-align:right"><button class="q-btn q-btn--ghost q-btn--icon q-btn--sm" aria-label="Actions for Nightly export"><svg class="q-icon"><use href="#i-more"/></svg></button></td></tr>
+              <tr data-status="queued" data-owner="Ana Ruiz"><td class="q-cell-strong"><span class="q-row" style="--gap:8px"><span class="q-swatch" style="--_c:var(--q-c1)"></span><span data-search>Tax rates</span></span></td><td data-value="3"><span class="q-badge q-badge--warning"><span data-search>Queued</span></span></td><td data-value="Ana Ruiz"><span class="q-row" style="--gap:8px"><span class="q-avatar q-avatar--sm" data-hue="1" aria-hidden="true">AR</span><span data-search>Ana Ruiz</span></span></td><td data-value="-310">5 h ago</td><td class="q-num" data-value="864">864</td><td data-value="2"><div class="q-row" style="--gap:10px;flex-wrap:nowrap"><div class="q-progress" style="flex:1" aria-hidden="true"><span style="--value:2%;--_c:var(--q-c1)"></span></div><span class="q-num" style="min-width:3ch">2%</span></div></td><td style="text-align:right"><button class="q-btn q-btn--ghost q-btn--icon q-btn--sm" aria-label="Actions for Tax rates"><svg class="q-icon"><use href="#i-more"/></svg></button></td></tr>
+              <tr data-status="running" data-owner="Ana Ruiz"><td class="q-cell-strong"><span class="q-row" style="--gap:8px"><span class="q-swatch" style="--_c:var(--q-c1)"></span><span data-search>Invoice sync</span></span></td><td data-value="2"><span class="q-badge q-badge--success"><span class="q-dot"></span><span data-search>Running</span></span></td><td data-value="Ana Ruiz"><span class="q-row" style="--gap:8px"><span class="q-avatar q-avatar--sm" data-hue="1" aria-hidden="true">AR</span><span data-search>Ana Ruiz</span></span></td><td data-value="-1">1 min ago</td><td class="q-num" data-value="21480">21,480</td><td data-value="44"><div class="q-row" style="--gap:10px;flex-wrap:nowrap"><div class="q-progress" style="flex:1" aria-hidden="true"><span style="--value:44%;--_c:var(--q-c1)"></span></div><span class="q-num" style="min-width:3ch">44%</span></div></td><td style="text-align:right"><button class="q-btn q-btn--ghost q-btn--icon q-btn--sm" aria-label="Actions for Invoice sync"><svg class="q-icon"><use href="#i-more"/></svg></button></td></tr>
+              <tr data-status="running" data-owner="Priya Nair"><td class="q-cell-strong"><span class="q-row" style="--gap:8px"><span class="q-swatch" style="--_c:var(--q-c3)"></span><span data-search>Synonym refresh</span></span></td><td data-value="2"><span class="q-badge q-badge--success"><span class="q-dot"></span><span data-search>Running</span></span></td><td data-value="Priya Nair"><span class="q-row" style="--gap:8px"><span class="q-avatar q-avatar--sm" data-hue="2" aria-hidden="true">PN</span><span data-search>Priya Nair</span></span></td><td data-value="-4">4 min ago</td><td class="q-num" data-value="2310">2,310</td><td data-value="5"><div class="q-row" style="--gap:10px;flex-wrap:nowrap"><div class="q-progress" style="flex:1" aria-hidden="true"><span style="--value:5%;--_c:var(--q-c3)"></span></div><span class="q-num" style="min-width:3ch">5%</span></div></td><td style="text-align:right"><button class="q-btn q-btn--ghost q-btn--icon q-btn--sm" aria-label="Actions for Synonym refresh"><svg class="q-icon"><use href="#i-more"/></svg></button></td></tr>
+              <tr data-status="idle" data-owner="Jun Li"><td class="q-cell-strong"><span class="q-row" style="--gap:8px"><span class="q-swatch" style="--_c:var(--q-c5)"></span><span data-search>Audit rollup</span></span></td><td data-value="1"><span class="q-badge"><span data-search>Idle</span></span></td><td data-value="Jun Li"><span class="q-row" style="--gap:8px"><span class="q-avatar q-avatar--sm" data-hue="3" aria-hidden="true">JL</span><span data-search>Jun Li</span></span></td><td data-value="-1560">Yesterday</td><td class="q-num" data-value="2980">2,980</td><td data-value="6"><div class="q-row" style="--gap:10px;flex-wrap:nowrap"><div class="q-progress" style="flex:1" aria-hidden="true"><span style="--value:6%;--_c:var(--q-c5)"></span></div><span class="q-num" style="min-width:3ch">6%</span></div></td><td style="text-align:right"><button class="q-btn q-btn--ghost q-btn--icon q-btn--sm" aria-label="Actions for Audit rollup"><svg class="q-icon"><use href="#i-more"/></svg></button></td></tr>
+              <tr data-status="idle" data-owner="Marco Keller"><td class="q-cell-strong"><span class="q-row" style="--gap:8px"><span class="q-swatch" style="--_c:var(--q-c5)"></span><span data-search>Archive cleanup</span></span></td><td data-value="1"><span class="q-badge"><span data-search>Idle</span></span></td><td data-value="Marco Keller"><span class="q-row" style="--gap:8px"><span class="q-avatar q-avatar--sm" data-hue="5" aria-hidden="true">MK</span><span data-search>Marco Keller</span></span></td><td data-value="-4400">3 days ago</td><td class="q-num" data-value="222">222</td><td data-value="1"><div class="q-row" style="--gap:10px;flex-wrap:nowrap"><div class="q-progress" style="flex:1" aria-hidden="true"><span style="--value:1%;--_c:var(--q-c5)"></span></div><span class="q-num" style="min-width:3ch">1%</span></div></td><td style="text-align:right"><button class="q-btn q-btn--ghost q-btn--icon q-btn--sm" aria-label="Actions for Archive cleanup"><svg class="q-icon"><use href="#i-more"/></svg></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="q-empty" data-table-empty hidden>
+          <h3 class="q-h4">No pipelines match</h3>
+          <p class="q-desc">Try a shorter search, or remove the filters.</p>
+          <div class="q-row"><button class="q-btn q-btn--outline q-btn--sm" data-table-reset>Clear search and filters</button></div>
+        </div>
+      </section>
+
+      <div class="row-3">
+        <section class="q-card" aria-labelledby="act-t">
+          <div class="q-card-head" style="margin-bottom:4px"><h2 class="q-h3" id="act-t">Recent activity</h2><a class="q-link q-link--plain q-small" href="#">View all</a></div>
+          <ul class="q-list">
+            <li><span class="q-icon-tile q-icon-tile--sm q-icon-tile--tint" style="--_bg:var(--q-tint-danger);--_c:var(--q-danger-ink)"><svg class="q-icon"><use href="#i-alert"/></svg></span><div class="q-list__main"><div class="q-list__title">Search reindex failed on shard 4</div><div class="q-list__meta">Timeout after 6m · 12 min ago</div></div><button class="q-btn q-btn--outline q-btn--sm">Retry</button></li>
+            <li><span class="q-icon-tile q-icon-tile--sm"><svg class="q-icon"><use href="#i-git"/></svg></span><div class="q-list__main"><div class="q-list__title">Invoice sync deployed v2.14</div><div class="q-list__meta">Ana Ruiz · 1 h ago</div></div></li>
+            <li><span class="q-icon-tile q-icon-tile--sm q-icon-tile--tint" style="--_bg:var(--q-tint-success);--_c:var(--q-success-ink)"><svg class="q-icon"><use href="#i-check"/></svg></span><div class="q-list__main"><div class="q-list__title">Nightly export finished</div><div class="q-list__meta">9,118 files · 3 h ago</div></div></li>
+          </ul>
+        </section>
+        <section class="q-card q-card--sunken q-empty" aria-labelledby="rep-t">
+          <span class="q-icon-tile q-icon-tile--lg"><svg class="q-icon"><use href="#i-chart"/></svg></span>
+          <h2 class="q-h4" id="rep-t">No saved reports yet</h2>
+          <p class="q-desc">Save any chart on this page to share it with your team or get it by email every Monday.</p>
+          <div class="q-row"><button class="q-btn q-btn--primary q-btn--sm"><svg class="q-icon"><use href="#i-plus"/></svg>New report</button><button class="q-btn q-btn--ghost q-btn--sm">Learn more</button></div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="../quiet-table.js"></script>
+<script>
+  document.getElementById('themeBtn').addEventListener('click', () => document.documentElement.classList.toggle('dark'));
+  document.querySelectorAll('.q-seg[role="tablist"]').forEach(list => list.addEventListener('click', e => {
+    const tab = e.target.closest('[role="tab"]'); if (!tab) return;
+    list.querySelectorAll('[role="tab"]').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+  }));
+  document.querySelectorAll('a[href="#"]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+</script>
+</body>
+</html>

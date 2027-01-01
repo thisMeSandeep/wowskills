@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Folds</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 Inter,"Helvetica Neue",Helvetica,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1{margin:0;font-weight:500;font-size:clamp(38px,5.2vw,68px);line-height:1.05;letter-spacing:-.035em;text-wrap:balance}
+p{margin:18px 0 28px;max-width:34em;text-wrap:pretty}
+a{display:inline-block;padding:11px 20px;border-radius:99px;font-weight:500;font-size:15px;text-decoration:none}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+/* Open the page with #bare to hide the content and measure the background alone. */
+:root:has(#bare:target) .content{visibility:hidden}
+/* 1. The wash. It is complete by itself, so the page looks right before the script runs, or without it. */
+.hero{--light:#F6F3FF;--mid:#E0D4FF;--deep:#C7B4FA;--ink:#2A1065;position:relative;isolation:isolate;overflow:hidden;min-height:100svh;display:flex;align-items:center;padding:clamp(24px,7vw,112px);color:var(--ink);
+background:linear-gradient(160deg in oklab,var(--light),var(--mid))}
+/* 2. The folds, drawn once by the script below. */
+.hero>canvas{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+.hero p{color:#4A2F8A}.hero a{background:var(--ink);color:#fff}
+.hero .content{max-width:600px}
+</style></head>
+<body><i id="bare"></i>
+<header class="hero"><canvas aria-hidden="true"></canvas>
+<div class="content"><h1>Sleep that follows your own rhythm</h1><p>Soft sounds and gentle light that change with the way you wind down.</p><a href="#">Start tonight</a></div></header>
+<script>
+// Soft folds of cloth. Every fold is a curve that is lit just above the line and shaded just below it.
+// Curves use parts of the width and height: at(x) returns y. `sharp` is the softness of the crease; `from` and `to` fade its ends.
+const FOLDS = [
+  { at: x => .60 - .95 * (x - .62) ** 2 * (x > .62 ? 2.6 : -.35), light: .75, shade: .55, sharp: .010, from: .36, to: 1.05 },
+  { at: x => .86 - .50 * (x - .55) - .07 * Math.sin(x * 7), light: .55, shade: .35, sharp: .022, from: .45, to: 1.10 },
+  { at: x => 1.10 - .30 * x - .10 * Math.sin(x * 5 + 1), light: .45, shade: .25, sharp: .030, from: .05, to: .80 },
+];
+function drawFolds(canvas) {
+  const css = getComputedStyle(canvas.parentElement), probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const rgb = name => { probe.fillStyle = css.getPropertyValue(name).trim(); probe.fillRect(0, 0, 1, 1); return probe.getImageData(0, 0, 1, 1).data; };
+  const light = rgb('--light'), mid = rgb('--mid'), deep = rgb('--deep'), ease = t => (t = Math.max(0, Math.min(1, t))) * t * (3 - 2 * t);
+  const w = canvas.width = Math.min(960, canvas.clientWidth), h = canvas.height = Math.round(w * canvas.clientHeight / canvas.clientWidth), g = canvas.getContext('2d'), out = g.createImageData(w, h);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const x = i / w, y = j / h; let tone = -.75 + .75 * ease(x * .75 + y * .45);           // -1 is --light, 0 is --mid, 1 is --deep
+    for (const f of FOLDS) {
+      const d = y - f.at(x), ends = ease((x - f.from) / .28) * ease((f.to - x) / .28), under = ease(d / f.sharp / 2 + .5);
+      tone += ends * (f.shade * under * Math.exp(-Math.max(0, d) / .20) - f.light * (1 - under) * Math.exp(Math.min(0, d) / .075));
+    }
+    tone = Math.max(-1, Math.min(1, tone)); const to = tone < 0 ? light : deep, k = Math.abs(tone), p = (j * w + i) * 4, grain = Math.random() - .5;   // half a level of grain hides banding
+    for (let c = 0; c < 3; c++) out.data[p + c] = mid[c] + (to[c] - mid[c]) * k + grain; out.data[p + 3] = 255;
+  }
+  g.putImageData(out, 0, 0);
+}
+const canvas = document.querySelector('canvas'); let wait; new ResizeObserver(() => { clearTimeout(wait); wait = setTimeout(() => drawFolds(canvas), 80); }).observe(canvas); drawFolds(canvas);
+</script></body></html>

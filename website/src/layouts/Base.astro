@@ -1,0 +1,64 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/geist-mono';
+import '../styles/quiet-ui.css';
+import '../styles/site.css';
+import Icon from '../components/Icon.astro';
+import { REPO } from '../data/install';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const home = Astro.url.pathname === '/';
+const image = Astro.site && new URL('/samples/art-forge/social.jpg', Astro.site).href;
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />}
+    {image && <meta property="og:image" content={image} />}
+    {image && <meta name="twitter:card" content="summary_large_image" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      (() => { let t; try { t = localStorage.getItem('theme'); } catch {} document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })();
+    </script>
+  </head>
+  <body class="q-root">
+    <a class="skip q-btn q-btn--primary" href="#main">Skip to content</a>
+    <header class="q-nav">
+      <div class="q-container q-nav__inner">
+        <a class="q-brand" href="/" aria-current={home ? 'page' : undefined}><img src="/favicon.svg" width="24" height="24" alt="" />WowSkills</a>
+        <span class="q-spacer"></span>
+        <nav aria-label="Main">
+          <a class="q-navlink" href="/#skills">Skills</a>
+          <a class="q-navlink" href="/#questions">Questions</a>
+        </nav>
+        <button type="button" class="q-btn q-btn--ghost q-btn--icon" data-theme-toggle aria-label="Use dark theme"><Icon name="sun" class="when-dark" /><Icon name="moon" class="when-light" /></button>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div class="q-container">
+        <span>WowSkills</span>
+        <a href={`https://github.com/${REPO}`}>Source on GitHub</a>
+      </div>
+    </footer>
+    <p class="q-sr" id="status" role="status"></p>
+    <script>
+      import { startTheme } from '../scripts/theme';
+      import { startInstall } from '../scripts/install';
+      startTheme();
+      startInstall();
+      const nav = document.querySelector('.q-nav')!;
+      const mark = () => nav.classList.toggle('is-scrolled', scrollY > 8);
+      addEventListener('scroll', mark, { passive: true });
+      mark();
+    </script>
+  </body>
+</html>

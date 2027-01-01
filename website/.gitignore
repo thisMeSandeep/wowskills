@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.astro/
+# The repository ignores audio, but these samples are part of the site
+!public/samples/**/*.mp3

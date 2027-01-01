@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scene</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 Inter,"Helvetica Neue",Helvetica,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1{margin:0;font-weight:500;font-size:clamp(38px,5.2vw,68px);line-height:1.05;letter-spacing:-.035em;text-wrap:balance}
+p{margin:18px 0 28px;max-width:34em;text-wrap:pretty}
+a{display:inline-block;padding:11px 20px;border-radius:99px;font-weight:500;font-size:15px;text-decoration:none}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+/* Open the page with #bare to hide the content and measure the background alone. */
+:root:has(#bare:target) .content{visibility:hidden}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;padding:clamp(48px,16vh,170px) clamp(24px,7vw,112px);color:#3B1530;background:#FFF7F0}
+.hero>svg{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+.hero p{color:#6B3F58}.hero a{background:#3B1530;color:#fff}
+.hero .content{max-width:min(520px,100%)}
+/* On a narrow screen the picture keeps to the lower part, so the sun stays below the words. */
+@media(max-width:760px){.hero{padding-top:56px;min-height:max(100svh,760px)}.hero>svg{top:auto;height:58%;overflow:visible}}
+</style></head>
+<body><i id="bare"></i>
+<header class="hero">
+<!-- `slice` crops the sides on narrow screens, and xMaxYMax keeps the sun and the hills in the frame. -->
+<svg viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<defs>
+  <!-- Turns a soft fade into sprayed dots: noise plus the shape's own opacity, then a steep cut. -->
+  <filter id="spray" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" result="n"/>
+    <feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -.3" result="a"/>
+    <feComposite in="SourceAlpha" in2="a" operator="arithmetic" k2="1" k3="1" k4="-1" result="s"/>
+    <feComponentTransfer in="s" result="cut"><feFuncA type="linear" slope="5"/></feComponentTransfer>
+    <feFlood flood-color="#fff"/><feComposite in2="cut" operator="in" result="m"/>
+    <feColorMatrix in="SourceGraphic" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 40 0" result="full"/>
+    <feComposite in="full" in2="m" operator="in"/>
+  </filter>
+  <radialGradient id="halo"><stop offset=".42" stop-color="#FFC9A3" stop-opacity="0"/><stop offset=".56" stop-color="#FDBFA6" stop-opacity=".62"/><stop offset=".72" stop-color="#FCCADC" stop-opacity=".5"/><stop offset="1" stop-color="#FCCADC" stop-opacity="0"/></radialGradient>
+  <linearGradient id="sun" x1=".3" y1="0" x2=".6" y2="1"><stop stop-color="#FBC27A"/><stop offset="1" stop-color="#F4895F"/></linearGradient>
+  <linearGradient id="far" x2="0" y2="1"><stop stop-color="#D8C8FF" stop-opacity=".95"/><stop offset=".85" stop-color="#D8C8FF" stop-opacity="0"/></linearGradient>
+  <linearGradient id="mid" x2="0" y2="1"><stop stop-color="#C3AEF4"/><stop offset="1" stop-color="#E0D4FF" stop-opacity=".1"/></linearGradient>
+  <linearGradient id="near" x2="0" y2="1"><stop stop-color="#F6A3BF"/><stop offset="1" stop-color="#FCCADC" stop-opacity=".25"/></linearGradient>
+</defs>
+<circle cx="1090" cy="330" r="360" fill="url(#halo)" filter="url(#spray)"/>
+<circle cx="1090" cy="330" r="150" fill="url(#sun)"/>
+<path fill="#FFF7F0" d="M0 690C220 640 380 650 560 690S980 720 1140 680S1360 610 1440 620V900H0z"/>
+<path fill="url(#far)" filter="url(#spray)" d="M0 690C220 640 380 650 560 690S980 720 1140 680S1360 610 1440 620V900H0z"/>
+<path fill="#FFF7F0" d="M0 770C180 700 420 720 640 770S1100 800 1440 700V900H0z"/>
+<path fill="url(#mid)" filter="url(#spray)" d="M0 770C180 700 420 720 640 770S1100 800 1440 700V900H0z"/>
+<path fill="#FFF7F0" d="M300 900C560 830 760 790 980 800S1300 840 1440 810V900z"/>
+<path fill="url(#near)" filter="url(#spray)" d="M300 900C560 830 760 790 980 800S1300 840 1440 810V900z"/>
+<!-- One tiny subject gives the scene its scale. -->
+<g transform="translate(1262 690)" fill="#3B1530"><path d="M-1.500 46h3V18h-3z"/><path d="M0-14C12-12 17 0 13 12S4 28 0 28-10 24-13 12-12-12 0-14z"/></g>
+</svg>
+<div class="content"><h1>Leave before the city wakes</h1><p>Quiet morning walks, picked for the light, the weather and how far you feel like going.</p><a href="#">Find a walk</a></div></header>
+</body></html>

@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiet UI — component reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./quiet-ui.css">
+<style>
+  /* Reference-sheet layout only. Every component style lives in quiet-ui.css */
+  body { margin: 0; }
+  .sheet-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; padding-block: 56px 40px; }
+  .sheet-head .q-lead { max-width: 560px; margin-top: 12px; }
+  .sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 56px 40px; padding-bottom: 96px; }
+  .sheet > section { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding-top: 16px; border-top: 1px solid var(--q-line); }
+  .sheet > section.wide { grid-column: 1 / -1; }
+  .sheet h2 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 500; letter-spacing: -.017em; }
+  .sheet h2 + p { margin: -8px 0 4px; color: var(--q-text-3); font-size: 13px; }
+  .demo-menu-wrap { position: relative; }
+  .mini-ui { width: 100%; max-width: 260px; padding: 12px; border: 1px solid var(--q-line); border-radius: 12px; background: var(--q-surface); box-shadow: var(--q-sh-sm); font-size: 13px; }
+  .shell { display: grid; grid-template-columns: 220px 1fr; min-height: 260px; overflow: hidden; border: 1px solid var(--q-line); border-radius: var(--q-r-lg); }
+  .shell > aside { border-right: 1px solid var(--q-line); }
+  .shell > div { padding: 20px; background: var(--q-surface); }
+  @media (max-width: 640px) { .shell { grid-template-columns: 1fr; } .shell > aside { border-right: 0; border-bottom: 1px solid var(--q-line); } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m5 8 4 4-4 4M12 16h7"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2.5 8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="m3.5 7.3 8.5 4.8 8.5-4.8M12 12.1v9.4"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" stroke="none"/><rect x="7" y="7" width="10" height="10" rx="3" fill="var(--q-bg)" stroke="none"/></symbol>
+  </defs>
+</svg>
+
+<div class="q-root" id="root">
+  <div class="q-container">
+    <header class="sheet-head">
+      <div>
+        <span class="q-eyebrow">Reference sheet</span>
+        <h1 class="q-h1" style="margin-top:14px">Quiet UI components</h1>
+        <p class="q-lead">Every component in <span class="q-mono">quiet-ui.css</span>. A quiet, neutral frame; colour lives in content. Switch theme and tone to check that everything follows the tokens.</p>
+      </div>
+      <div class="q-row" style="--gap:10px">
+        <div class="q-seg" role="radiogroup" aria-label="Theme">
+          <button role="radio" aria-checked="true" data-theme-set="light"><svg class="q-icon"><use href="#i-sun"/></svg>Light</button>
+          <button role="radio" aria-checked="false" data-theme-set="dark"><svg class="q-icon"><use href="#i-moon"/></svg>Dark</button>
+        </div>
+        <div class="q-seg" role="radiogroup" aria-label="Tone">
+          <button role="radio" aria-checked="true" data-tone-set="neutral">Neutral</button>
+          <button role="radio" aria-checked="false" data-tone-set="warm">Warm</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="sheet">
+
+      <section>
+        <h2>Buttons</h2>
+        <p>Ink primary, grey secondary, outline, ghost. One primary per region.</p>
+        <div class="q-row">
+          <button class="q-btn q-btn--primary">Get started <svg class="q-icon q-nudge"><use href="#i-arrow"/></svg></button>
+          <button class="q-btn">Read the docs</button>
+          <button class="q-btn q-btn--outline"><svg class="q-icon"><use href="#i-plus"/></svg>New</button>
+          <button class="q-btn q-btn--ghost">Cancel</button>
+        </div>
+        <div class="q-row">
+          <button class="q-btn q-btn--accent">Upgrade plan</button>
+          <button class="q-btn q-btn--danger"><svg class="q-icon"><use href="#i-trash"/></svg>Delete</button>
+          <button class="q-btn q-btn--outline q-btn--icon" aria-label="Copy"><svg class="q-icon"><use href="#i-copy"/></svg></button>
+          <button class="q-btn q-btn--ghost q-btn--icon" aria-label="More"><svg class="q-icon"><use href="#i-more"/></svg></button>
+          <button class="q-btn" disabled>Disabled</button>
+        </div>
+        <div class="q-row">
+          <button class="q-btn q-btn--primary q-btn--lg">Large</button>
+          <button class="q-btn q-btn--primary">Default</button>
+          <button class="q-btn q-btn--primary q-btn--sm">Small</button>
+          <button class="q-btn q-btn--outline q-btn--sm q-btn--square">Square</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Labels</h2>
+        <p>Badges are tinted: a pale fill with a darker ink of the same hue.</p>
+        <div class="q-row">
+          <span class="q-badge">Draft</span>
+          <span class="q-badge q-badge--outline">New</span>
+          <span class="q-badge q-badge--solid">75 free</span>
+          <span class="q-badge q-badge--accent"><svg class="q-icon"><use href="#i-bolt"/></svg>Pro</span>
+          <span class="q-badge q-badge--success"><span class="q-dot"></span>Running</span>
+          <span class="q-badge q-badge--warning">Queued</span>
+          <span class="q-badge q-badge--danger">Failed</span>
+        </div>
+        <div class="q-row">
+          <span class="q-delta">+5.2%</span>
+          <span class="q-delta q-delta--down">−1.4%</span>
+          <span class="q-delta q-delta--flat">0.0%</span>
+          <span class="q-small q-row" style="--gap:6px"><span class="q-dot q-dot--live"></span>3 agents live</span>
+          <span class="q-small">Search <span class="q-kbd">⌘</span> <span class="q-kbd">K</span></span>
+        </div>
+        <div class="q-row">
+          <span class="q-eyebrow"><svg class="q-icon"><use href="#i-spark"/></svg>Pricing &amp; licensing</span>
+          <a class="q-announce" href="#"><span class="q-badge q-badge--solid">New</span>Reports now export to CSV<svg class="q-icon q-nudge"><use href="#i-arrow"/></svg></a>
+        </div>
+      </section>
+
+      <section>
+        <h2>Chips and icon tiles</h2>
+        <p>Toggle chips invert to ink when pressed. Tiles hold logos and feature icons.</p>
+        <div class="q-row">
+          <button class="q-chip" aria-pressed="true">All</button>
+          <button class="q-chip" aria-pressed="false">Design</button>
+          <button class="q-chip" aria-pressed="false">Engineering</button>
+          <span class="q-chip">Billing <svg class="q-icon"><use href="#i-x"/></svg></span>
+        </div>
+        <div class="q-row" style="--gap:10px">
+          <span class="q-icon-tile q-icon-tile--sm"><svg class="q-icon"><use href="#i-folder"/></svg></span>
+          <span class="q-icon-tile"><svg class="q-icon"><use href="#i-terminal"/></svg></span>
+          <span class="q-icon-tile q-icon-tile--lg"><svg class="q-icon"><use href="#i-layers"/></svg></span>
+          <span class="q-icon-tile q-icon-tile--tint"><svg class="q-icon"><use href="#i-bolt"/></svg></span>
+          <span class="q-icon-tile q-icon-tile--tint" style="--_bg:var(--q-tint-success);--_c:var(--q-success-ink)"><svg class="q-icon"><use href="#i-check"/></svg></span>
+          <span class="q-icon-tile q-icon-tile--tint" style="--_bg:var(--q-tint-violet);--_c:var(--q-c2)"><svg class="q-icon"><use href="#i-spark"/></svg></span>
+        </div>
+      </section>
+
+      <section>
+        <h2>Attention and identity</h2>
+        <p>Status hues say how urgent. Identity hues tell people, teams and types apart, the same on every page.</p>
+        <div class="q-row">
+          <span class="q-badge q-badge--danger">Critical</span>
+          <span class="q-badge q-badge--warning">Overdue 2 d</span>
+          <span class="q-badge q-badge--accent">New</span>
+          <span class="q-badge q-badge--success">Resolved</span>
+          <span class="q-badge">Closed</span>
+        </div>
+        <div class="q-row">
+          <span class="q-avatar" data-hue="1">AR</span><span class="q-avatar" data-hue="2">PN</span><span class="q-avatar" data-hue="3">JL</span><span class="q-avatar" data-hue="4">TO</span><span class="q-avatar" data-hue="5">MK</span><span class="q-avatar" data-hue="6">SV</span>
+        </div>
+        <div class="q-row">
+          <span class="q-badge" data-hue="1">Network</span><span class="q-badge" data-hue="2">Storage</span><span class="q-badge" data-hue="5">Payments</span>
+          <span class="q-small">Search match: <mark class="q-mark">Pri</mark>ya Nair</span>
+        </div>
+      </section>
+
+      <section>
+        <h2>Fields</h2>
+        <p>White, hairline, 8px radius. Focus turns the border accent with a soft ring.</p>
+        <div>
+          <label class="q-label" for="f-name">Workspace name</label>
+          <input class="q-field" id="f-name" placeholder="e.g. Northfold Studio">
+          <p class="q-help">Shown on invoices and invites.</p>
+        </div>
+        <div>
+          <label class="q-label" for="f-mail">Email</label>
+          <input class="q-field" id="f-mail" value="not-an-email" aria-invalid="true" aria-describedby="f-mail-err">
+          <p class="q-help q-help--error" id="f-mail-err">Enter an address like name@example.com.</p>
+        </div>
+        <div class="q-field-wrap">
+          <svg class="q-icon"><use href="#i-search"/></svg>
+          <input class="q-field q-search" type="search" placeholder="Search" aria-label="Search">
+          <span class="q-kbd">⌘K</span>
+        </div>
+      </section>
+
+      <section>
+        <h2>Select and textarea</h2>
+        <div>
+          <label class="q-label" for="f-role">Role</label>
+          <select class="q-field q-select" id="f-role"><option>Editor</option><option>Viewer</option><option>Admin</option></select>
+        </div>
+        <div>
+          <label class="q-label" for="f-note">Note</label>
+          <textarea class="q-field" id="f-note" placeholder="Anything the reviewer should know"></textarea>
+        </div>
+        <input class="q-field" disabled value="Disabled field" aria-label="Disabled field">
+      </section>
+
+      <section>
+        <h2>Choices</h2>
+        <p>Checked marks turn ink. The switch is the one control that uses the accent.</p>
+        <label class="q-choice"><input type="checkbox" class="q-check" checked> <span>Email digests<small>A summary every Monday.</small></span></label>
+        <label class="q-choice"><input type="checkbox" class="q-check"> Product updates</label>
+        <div class="q-row" style="--gap:20px">
+          <label class="q-choice"><input type="radio" name="plan" class="q-radio" checked> Monthly</label>
+          <label class="q-choice"><input type="radio" name="plan" class="q-radio"> Yearly</label>
+        </div>
+        <div class="q-row" style="--gap:10px">
+          <button class="q-switch" role="switch" aria-checked="true" aria-labelledby="sw1"></button><span id="sw1" class="q-small" style="color:var(--q-text)">Auto-sync</span>
+          <span style="width:12px"></span>
+          <button class="q-switch" role="switch" aria-checked="false" aria-labelledby="sw2"></button><span id="sw2" class="q-small" style="color:var(--q-text)">Public link</span>
+        </div>
+      </section>
+
+      <section>
+        <h2>Segmented control and tabs</h2>
+        <p>Selection lifts to a white tile; tabs get an ink underline.</p>
+        <div class="q-seg" role="tablist" aria-label="Period">
+          <button role="tab" aria-selected="false">Weekly</button>
+          <button role="tab" aria-selected="true">Monthly</button>
+          <button role="tab" aria-selected="false">Yearly</button>
+        </div>
+        <div class="q-seg q-seg--sm" role="tablist" aria-label="Range">
+          <button role="tab" aria-selected="true">6 months</button>
+          <button role="tab" aria-selected="false">12 months</button>
+        </div>
+        <div class="q-tabs" role="tablist" aria-label="Project">
+          <button role="tab" aria-selected="true">Overview</button>
+          <button role="tab" aria-selected="false">Activity</button>
+          <button role="tab" aria-selected="false">Settings</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Slider and progress</h2>
+        <div>
+          <label class="q-label" for="rng">Radius <span class="q-muted q-num" id="rngv">12px</span></label>
+          <input type="range" class="q-range" id="rng" min="0" max="24" value="12" style="--_p:50%">
+        </div>
+        <div class="q-stack" style="--gap:8px">
+          <div class="q-row q-small" style="justify-content:space-between"><span>Storage</span><span class="q-num">64%</span></div>
+          <div class="q-progress" role="progressbar" aria-label="Storage" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100"><span style="--value:64%"></span></div>
+        </div>
+        <div class="q-stack" style="--gap:8px">
+          <div class="q-meter" aria-hidden="true"><span style="--value:38%;--_c:var(--q-c1)"></span><span style="--value:22%;--_c:var(--q-c2)"></span><span style="--value:12%;--_c:var(--q-c3)"></span></div>
+          <ul class="q-legend"><li><span class="q-swatch"></span>Docs 38%</li><li><span class="q-swatch" style="--_c:var(--q-c2)"></span>Media 22%</li><li><span class="q-swatch" style="--_c:var(--q-c3)"></span>Other 12%</li></ul>
+        </div>
+      </section>
+
+      <section class="wide">
+        <h2>Frame cards: the signature container</h2>
+        <p>An outer surface, a tinted inset stage holding the visual, a caption below. Radii are concentric.</p>
+        <div class="q-grid" style="--min:280px">
+          <a class="q-frame" href="#">
+            <div class="q-frame__corner"><span class="q-badge q-badge--accent q-badge--sm"><svg class="q-icon"><use href="#i-bolt"/></svg>Pro</span></div>
+            <div class="q-frame__stage">
+              <div class="mini-ui">
+                <div class="q-row" style="justify-content:space-between;margin-bottom:10px"><strong style="font-weight:500">Release checklist</strong><span class="q-micro q-num">2/4</span></div>
+                <div class="q-stack" style="--gap:6px">
+                  <label class="q-choice" style="min-height:0;padding:0;font-size:12px"><input type="checkbox" class="q-check" checked> Write the changelog</label>
+                  <label class="q-choice" style="min-height:0;padding:0;font-size:12px"><input type="checkbox" class="q-check" checked> Update screenshots</label>
+                  <label class="q-choice" style="min-height:0;padding:0;font-size:12px;color:var(--q-text-3)"><input type="checkbox" class="q-check"> Tag the build</label>
+                </div>
+              </div>
+            </div>
+            <div class="q-frame__body">
+              <div class="q-row" style="--gap:8px"><h3 class="q-h4">Task card</h3><span class="q-badge q-badge--outline q-badge--sm">New</span></div>
+              <p class="q-desc q-clamp-1">A checklist that folds into a single line when it's done.</p>
+            </div>
+          </a>
+          <a class="q-frame" href="#">
+            <div class="q-frame__stage">
+              <div style="width:100%;max-width:260px">
+                <div class="q-bars" style="--h:110px"><span style="--v:42%"></span><span style="--v:64%"></span><span style="--v:38%"></span><span style="--v:80%"></span><span style="--v:56%"></span><span style="--v:92%;--_c:var(--q-c2)"></span><span style="--v:70%"></span></div>
+              </div>
+            </div>
+            <div class="q-frame__body">
+              <h3 class="q-h4">Weekly volume</h3>
+              <p class="q-desc q-clamp-1">Bars over a track; hover dims the rest.</p>
+            </div>
+          </a>
+          <div class="q-frame q-frame--warm">
+            <div class="q-frame__stage">
+              <div class="q-row" style="--gap:10px;justify-content:center">
+                <span class="q-icon-tile q-icon-tile--lg"><svg class="q-icon"><use href="#i-cube"/></svg></span>
+                <span class="q-icon-tile q-icon-tile--lg"><svg class="q-icon"><use href="#i-terminal"/></svg></span>
+                <span class="q-icon-tile q-icon-tile--lg"><svg class="q-icon"><use href="#i-layers"/></svg></span>
+              </div>
+            </div>
+            <div class="q-frame__body">
+              <h3 class="q-h4">Works with your stack</h3>
+              <p class="q-desc">A warm-tinted stage for a feature card.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Card</h2>
+        <p>Surface and hairline. No shadow at rest; interactive cards gain one on hover.</p>
+        <div class="q-card q-card--interactive">
+          <div class="q-card-head">
+            <div>
+              <h3 class="q-h3">Weekly report</h3>
+              <p class="q-desc">Sent every Monday at 9:00</p>
+            </div>
+            <button class="q-switch" role="switch" aria-checked="true" aria-label="Weekly report"></button>
+          </div>
+          <div class="q-row" style="--gap:8px"><span class="q-avatars"><span class="q-avatar q-avatar--sm" style="--_bg:var(--q-tint-accent);--_c:var(--q-accent-ink)">AR</span><span class="q-avatar q-avatar--sm" style="--_bg:var(--q-tint-success);--_c:var(--q-success-ink)">MK</span><span class="q-avatar q-avatar--sm">+3</span></span><span class="q-small">5 recipients</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Metric card</h2>
+        <p>Label, big tabular number, delta; a grey panel holds the chart; white stat tiles below.</p>
+        <div class="q-card" style="padding:8px">
+          <div class="q-card-head" style="padding:10px 10px 0;margin-bottom:12px">
+            <div>
+              <div class="q-small">Earned so far</div>
+              <div class="q-metric" style="margin-top:4px"><span class="q-metric__value">$7,462</span><span class="q-delta">+14.8%</span></div>
+            </div>
+            <div class="q-seg q-seg--sm" role="tablist" aria-label="Period"><button role="tab" aria-selected="true">W</button><button role="tab" aria-selected="false">M</button><button role="tab" aria-selected="false">Y</button></div>
+          </div>
+          <div class="q-panel" style="padding:14px 14px 10px">
+            <div class="q-bars" style="--h:120px;--_c:var(--q-c4)"><span style="--v:30%"></span><span style="--v:55%"></span><span style="--v:78%"></span><span style="--v:52%"></span><span style="--v:28%"></span><span style="--v:20%"></span><span style="--v:34%"></span><span style="--v:46%"></span><span style="--v:60%"></span><span style="--v:41%"></span><span style="--v:96%"></span><span style="--v:68%"></span></div>
+            <div class="q-axis"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+            <div class="q-grid" style="--min:90px;--gap:6px;margin-top:12px">
+              <div class="q-stat"><span class="q-stat__label"><span class="q-swatch" style="--_c:var(--q-c4)"></span>Paid</span><span class="q-stat__value">$5,910</span></div>
+              <div class="q-stat"><span class="q-stat__label"><span class="q-swatch" style="--_c:var(--q-c1)"></span>Pending</span><span class="q-stat__value">$1,552</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Line chart card</h2>
+        <p>Gridlines at 6%, no axis lines, 2px line, gradient area, dashed forecast.</p>
+        <div class="q-card">
+          <div class="q-card-head" style="margin-bottom:8px">
+            <div><h3 class="q-h3">Active users</h3><div class="q-metric" style="margin-top:6px"><span class="q-metric__value">12.4k</span><span class="q-delta">+8.2%</span></div></div>
+            <ul class="q-legend"><li><span class="q-swatch" style="--_c:var(--q-c3)"></span>Actual</li><li><span class="q-swatch" style="--_c:var(--q-c2)"></span>Forecast</li></ul>
+          </div>
+          <div class="q-plot" style="--h:150px" role="img" aria-label="Active users rising from 4k in July to 12.4k in October, forecast to 14.5k in December">
+            <div class="q-plot__y" aria-hidden="true"><span>15k</span><span>10k</span><span>5k</span><span>0</span></div>
+            <div class="q-plot__area">
+              <svg class="q-chart" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--q-c3)" stop-opacity=".22"/><stop offset="1" stop-color="var(--q-c3)" stop-opacity="0"/></linearGradient></defs>
+                <line class="grid" x1="0" x2="100" y1="0" y2="0"/><line class="grid" x1="0" x2="100" y1="33.33" y2="33.33"/><line class="grid" x1="0" x2="100" y1="66.67" y2="66.67"/><line class="grid" x1="0" x2="100" y1="100" y2="100"/>
+                <path class="area" d="M0 73.3 C10 71 13 67 20 64 S33 52 40 46.7 S53 22 60 17.3 L60 100 L0 100Z" fill="url(#ga)"/>
+                <path class="line" d="M0 73.3 C10 71 13 67 20 64 S33 52 40 46.7 S53 22 60 17.3" stroke="var(--q-c3)"/>
+                <path class="dash" d="M60 17.3 C70 13 85 8 100 3.3" stroke="var(--q-c2)"/>
+              </svg>
+              <span class="q-plot__rule" style="left:60%"></span>
+              <span class="q-plot__dot" style="left:60%;top:17.3%;--_c:var(--q-c3)"></span>
+            </div>
+            <div class="q-axis" aria-hidden="true" style="justify-content:space-between"><span style="flex:none">Jul</span><span style="flex:none">Aug</span><span style="flex:none">Sep</span><span style="flex:none">Oct</span><span style="flex:none">Nov</span><span style="flex:none">Dec</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>List</h2>
+        <p>Hairline dividers, a title over meta, the action at the end.</p>
+        <div class="q-card q-card--flush">
+          <ul class="q-list q-list--inset q-list--hover">
+            <li><span class="q-icon-tile q-icon-tile--sm"><svg class="q-icon"><use href="#i-folder"/></svg></span><div class="q-list__main"><div class="q-list__title">Brand assets</div><div class="q-list__meta">24 files · edited 2h ago</div></div><span class="q-badge q-badge--success">Synced</span></li>
+            <li><span class="q-icon-tile q-icon-tile--sm"><svg class="q-icon"><use href="#i-folder"/></svg></span><div class="q-list__main"><div class="q-list__title">Launch notes</div><div class="q-list__meta">6 files · edited yesterday</div></div><span class="q-badge q-badge--warning">Review</span></li>
+            <li><span class="q-icon-tile q-icon-tile--sm"><svg class="q-icon"><use href="#i-folder"/></svg></span><div class="q-list__main"><div class="q-list__title">Archive</div><div class="q-list__meta">310 files</div></div><button class="q-btn q-btn--ghost q-btn--icon q-btn--sm" aria-label="More"><svg class="q-icon"><use href="#i-more"/></svg></button></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="wide">
+        <h2>Table</h2>
+        <p>Sorts by any column, searches as you type with matches marked, and filters. The row that needs someone is tinted and starts at the top.</p>
+        <div class="q-card q-card--flush" data-table>
+          <div class="q-toolbar" style="padding-top:16px">
+            <div class="q-field-wrap"><svg class="q-icon"><use href="#i-search"/></svg><input class="q-field" type="search" placeholder="Search pipeline, owner or status" aria-label="Search pipelines" value="na" data-table-search></div>
+            <select class="q-field q-select" aria-label="Owner" data-table-filter="owner"><option value="">Any owner</option><option>Ana Ruiz</option><option>Marco Keller</option><option>Priya Nair</option></select>
+            <button class="q-btn q-btn--ghost q-btn--sm" data-table-clear hidden>Clear</button>
+            <span class="q-spacer"></span>
+            <span class="q-small q-num" data-table-count role="status"></span>
+          </div>
+          <div class="q-table-wrap">
+            <table class="q-table q-table--inset q-table--hover">
+              <thead><tr><th><button class="q-sort">Pipeline</button></th><th><button class="q-sort">Owner</button></th><th aria-sort="descending" data-first="descending"><button class="q-sort">Status</button></th><th class="q-num" data-first="descending"><button class="q-sort">Runs</button></th><th style="width:28%" data-first="descending"><button class="q-sort">Share of runs</button></th></tr></thead>
+              <tbody>
+                <tr data-owner="Priya Nair" data-attention="danger"><td class="q-cell-strong"><span class="q-row" style="--gap:8px"><span class="q-swatch" style="--_c:var(--q-c5)"></span><span data-search>Search reindex</span></span></td><td><span class="q-row" style="--gap:8px"><span class="q-avatar q-avatar--sm" data-hue="2" aria-hidden="true">PN</span><span data-search>Priya Nair</span></span></td><td data-value="4"><span class="q-badge q-badge--danger"><span data-search>Failing</span></span></td><td class="q-num" data-value="158">158</td><td data-value="12"><div class="q-progress"><span style="--value:12%;--_c:var(--q-c5)"></span></div></td></tr>
+                <tr data-owner="Ana Ruiz"><td class="q-cell-strong"><span class="q-row" style="--gap:8px"><span class="q-swatch" style="--_c:var(--q-c1)"></span><span data-search>Nightly import</span></span></td><td><span class="q-row" style="--gap:8px"><span class="q-avatar q-avatar--sm" data-hue="1" aria-hidden="true">AR</span><span data-search>Ana Ruiz</span></span></td><td data-value="2"><span class="q-badge q-badge--success"><span data-search>Running</span></span></td><td class="q-num" data-value="1284">1,284</td><td data-value="72"><div class="q-progress"><span style="--value:72%;--_c:var(--q-c1)"></span></div></td></tr>
+                <tr data-owner="Marco Keller"><td class="q-cell-strong"><span class="q-row" style="--gap:8px"><span class="q-swatch" style="--_c:var(--q-c2)"></span><span data-search>Invoice sync</span></span></td><td><span class="q-row" style="--gap:8px"><span class="q-avatar q-avatar--sm" data-hue="5" aria-hidden="true">MK</span><span data-search>Marco Keller</span></span></td><td data-value="1"><span class="q-badge"><span data-search>Idle</span></span></td><td class="q-num" data-value="412">412</td><td data-value="31"><div class="q-progress"><span style="--value:31%;--_c:var(--q-c2)"></span></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="q-empty" data-table-empty hidden><h3 class="q-h4">No pipelines match</h3><p class="q-desc">Try a shorter search, or remove the filters.</p><div class="q-row"><button class="q-btn q-btn--outline q-btn--sm" data-table-reset>Clear search and filters</button></div></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Accordion</h2>
+        <p>Plain with hairlines, or boxed rows on a tinted page.</p>
+        <div>
+          <details class="q-acc" open><summary>Can I cancel anytime?</summary><div>Yes. Your plan stays active until the end of the billing period, then your workspace drops to the free tier.</div></details>
+          <details class="q-acc"><summary>Do you offer team invoices?</summary><div>Teams of five or more can pay by invoice. Write to us from the billing page.</div></details>
+          <details class="q-acc"><summary>Is my data encrypted?</summary><div>At rest and in transit, with keys rotated every 90 days.</div></details>
+        </div>
+      </section>
+
+      <section>
+        <h2>Command and code</h2>
+        <div class="q-command"><code>npm install @fernwell/kit</code><button class="q-btn q-btn--ghost q-btn--sm" aria-label="Copy command"><svg class="q-icon"><use href="#i-copy"/></svg>Copy</button></div>
+<pre class="q-code"><code><span class="k">import</span> { Card } <span class="k">from</span> <span class="s">"@/components/card"</span>;
+
+<span class="k">export function</span> <span class="f">Usage</span>() {
+  <span class="c">// one file, yours to change</span>
+  <span class="k">return</span> &lt;<span class="f">Card</span> <span class="a">tone</span>=<span class="s">"quiet"</span> /&gt;;
+}</code></pre>
+      </section>
+
+      <section class="wide">
+        <h2>Navigation</h2>
+        <p>Translucent sticky bar, plain text links, utilities on the right. A centered segmented nav is the alternative.</p>
+        <div class="q-card q-card--flush">
+          <nav class="q-nav q-nav--line" style="position:relative" aria-label="Example">
+            <div class="q-nav__inner" style="padding-inline:16px">
+              <a class="q-brand" href="#"><svg><use href="#i-mark"/></svg>Fernwell</a>
+              <div class="q-row q-nav__links" style="--gap:2px">
+                <a class="q-navlink" href="#" aria-current="page">Product</a>
+                <a class="q-navlink" href="#">Docs</a>
+                <a class="q-navlink" href="#">Pricing</a>
+              </div>
+              <span class="q-spacer"></span>
+              <button class="q-btn q-btn--ghost q-btn--icon q-btn--sm" aria-label="Toggle theme"><svg class="q-icon"><use href="#i-moon"/></svg></button>
+              <a class="q-btn q-btn--ghost q-btn--sm" href="#">Log in</a>
+              <a class="q-btn q-btn--primary q-btn--sm" href="#">Start free</a>
+            </div>
+          </nav>
+          <div style="display:grid;place-items:center;padding:20px;border-top:1px solid var(--q-line);background:var(--q-sunken)">
+            <nav class="q-seg" aria-label="Centered">
+              <a href="#" aria-current="page">Home</a><a href="#">Icons</a><a href="#">Pricing</a><a href="#">Docs</a>
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      <section class="wide">
+        <h2>App shell: sidebar and breadcrumbs</h2>
+        <p>On a grey app canvas the current item becomes a white tile with counts in faint text.</p>
+        <div class="shell">
+          <aside class="q-app">
+            <nav class="q-sidebar" aria-label="Workspace">
+              <a class="q-side-item" href="#" aria-current="page"><svg class="q-icon"><use href="#i-home"/></svg>Overview</a>
+              <a class="q-side-item" href="#"><svg class="q-icon"><use href="#i-inbox"/></svg>Inbox<span class="q-side-item__count">12</span></a>
+              <a class="q-side-item" href="#"><svg class="q-icon"><use href="#i-chart"/></svg>Reports</a>
+              <div class="q-sidebar__label">Projects</div>
+              <a class="q-side-item" href="#"><span class="q-swatch" style="--_c:var(--q-c1)"></span>Website refresh<span class="q-side-item__count">8</span></a>
+              <a class="q-side-item" href="#"><span class="q-swatch" style="--_c:var(--q-c3)"></span>Mobile app<span class="q-side-item__count">3</span></a>
+            </nav>
+          </aside>
+          <div>
+            <ol class="q-crumbs"><li><a href="#">Projects</a></li><li><a href="#">Website refresh</a></li><li aria-current="page">Overview</li></ol>
+            <h3 class="q-h2" style="margin-top:12px">Website refresh</h3>
+            <p class="q-desc" style="margin-top:4px">8 open tasks · due Friday</p>
+            <div class="q-tabs" role="tablist" style="margin-top:16px"><button role="tab" aria-selected="true">Tasks</button><button role="tab" aria-selected="false">Files</button><button role="tab" aria-selected="false">Activity</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Menu</h2>
+        <p>Raised surface, 12px radius, 4px padding, 8px items. Click the button.</p>
+        <div class="demo-menu-wrap">
+          <button class="q-btn q-btn--outline" id="menuBtn" aria-haspopup="menu" aria-expanded="true" aria-controls="menu"><span class="q-avatar q-avatar--sm" style="--_bg:var(--q-tint-accent);--_c:var(--q-accent-ink)">AR</span>Ana Ruiz<svg class="q-icon"><use href="#i-chev"/></svg></button>
+          <div class="q-menu" id="menu" role="menu" style="margin-top:8px;width:240px">
+            <div class="q-menu-label">ana@northfold.example</div>
+            <button class="q-menu-item" role="menuitem"><svg class="q-icon"><use href="#i-user"/></svg>Profile</button>
+            <button class="q-menu-item" role="menuitem"><svg class="q-icon"><use href="#i-gear"/></svg>Settings<span class="q-kbd">⌘,</span></button>
+            <hr class="q-menu-sep">
+            <button class="q-menu-item q-menu-item--danger" role="menuitem"><svg class="q-icon"><use href="#i-logout"/></svg>Log out</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Tooltip, toast, dialog</h2>
+        <div class="q-row" style="--gap:12px">
+          <span class="q-tooltip">Copied to clipboard</span>
+          <div class="q-tooltip q-tooltip--data">
+            <div class="q-micro">Tue, Oct 14</div>
+            <div class="q-row q-num" style="--gap:6px;font-size:13px"><span class="q-swatch" style="--_c:var(--q-c3)"></span>Active users <strong style="font-weight:500;margin-left:8px">11,920</strong></div>
+          </div>
+        </div>
+        <div class="q-toast" role="status"><svg class="q-icon" style="color:var(--q-success)"><use href="#i-check-circle"/></svg>Invite sent to 3 people<span class="q-spacer"></span><button class="q-btn q-btn--ghost q-btn--sm">Undo</button></div>
+        <div><button class="q-btn q-btn--outline" id="dlgBtn">Open dialog</button></div>
+        <dialog class="q-dialog" id="dlg" aria-labelledby="dlg-t">
+          <div class="q-dialog__body">
+            <h3 class="q-h3" id="dlg-t">Delete “Launch notes”?</h3>
+            <p class="q-desc" style="margin-top:6px">The folder and its 6 files move to the trash for 30 days.</p>
+          </div>
+          <form method="dialog" class="q-dialog__foot">
+            <button class="q-btn q-btn--ghost" value="cancel">Cancel</button>
+            <button class="q-btn q-btn--danger" value="ok">Delete folder</button>
+          </form>
+        </dialog>
+      </section>
+
+      <section>
+        <h2>Loading and empty</h2>
+        <div class="q-card q-stack" style="--gap:10px">
+          <div class="q-row" style="--gap:10px"><span class="q-skeleton" style="width:28px;height:28px;border-radius:50%"></span><span class="q-skeleton" style="width:40%"></span></div>
+          <span class="q-skeleton" style="width:90%"></span>
+          <span class="q-skeleton" style="width:70%"></span>
+          <div class="q-row q-small" style="--gap:8px"><span class="q-spinner" aria-hidden="true"></span>Syncing 24 files…</div>
+        </div>
+        <div class="q-card q-card--sunken q-empty">
+          <span class="q-icon-tile q-icon-tile--lg"><svg class="q-icon"><use href="#i-inbox"/></svg></span>
+          <h3 class="q-h4">No reports yet</h3>
+          <p class="q-desc">Reports you create or are shared with you will show up here.</p>
+          <div class="q-row"><button class="q-btn q-btn--primary q-btn--sm"><svg class="q-icon"><use href="#i-plus"/></svg>New report</button></div>
+        </div>
+      </section>
+
+      <section class="wide">
+        <h2>App and content blocks: settings, auth, docs</h2>
+        <p>Settings rows with hairlines and a save bar; an auth card; prose with a callout and an on-this-page list.</p>
+        <div class="q-grid" style="--min:340px;align-items:start">
+          <div class="q-stack" style="--gap:0">
+            <div class="q-card q-card--flush q-rows">
+              <div class="q-setting"><div><div class="q-setting__label">Weekly digest</div><div class="q-setting__desc">A summary of activity every Monday.</div></div><button class="q-switch" role="switch" aria-checked="true" aria-label="Weekly digest"></button></div>
+              <div class="q-setting"><div><div class="q-setting__label">Default role</div><div class="q-setting__desc">Given to people you invite.</div></div><select class="q-field q-select" style="width:auto" aria-label="Default role"><option>Editor</option><option>Viewer</option></select></div>
+              <div class="q-setting q-setting--field"><div><div class="q-setting__label">Workspace URL</div><div class="q-setting__desc">Changing it breaks old links.</div></div><input class="q-field" value="northfold" aria-label="Workspace URL"></div>
+            </div>
+            <div class="q-savebar" role="status" style="position:static"><span>Unsaved changes</span><button class="q-btn q-btn--ghost q-btn--sm">Discard</button><button class="q-btn q-btn--primary q-btn--sm">Save</button></div>
+          </div>
+          <div class="q-card q-card--sunken" style="display:grid;place-items:center;padding:28px 16px">
+            <div class="q-card q-stack" style="--gap:14px;width:100%;max-width:340px;padding:24px">
+              <a class="q-brand" href="#" style="margin:0"><svg><use href="#i-mark"/></svg>Fernwell</a>
+              <div><h3 class="q-h2">Welcome back</h3><p class="q-desc" style="margin-top:4px">Log in to your workspace.</p></div>
+              <div><label class="q-label" for="a-mail">Email</label><input class="q-field" id="a-mail" type="email" placeholder="you@company.com"></div>
+              <button class="q-btn q-btn--primary q-btn--block">Continue</button>
+              <div class="q-or">or</div>
+              <button class="q-btn q-btn--outline q-btn--block">Continue with SSO</button>
+              <p class="q-micro" style="margin:0;text-align:center">No account? <a class="q-link" href="#">Sign up</a></p>
+            </div>
+          </div>
+          <div class="q-row" style="align-items:flex-start;--gap:28px;flex-wrap:nowrap">
+            <article class="q-prose" style="font-size:15px;min-width:0">
+              <h3>Freshness checks</h3>
+              <p>Link a doc to the <a href="#">code paths</a> it describes. When those files change, the doc is flagged and its owner gets a note.</p>
+              <div class="q-callout"><svg class="q-icon"><use href="#i-info"/></svg><span>Checks run on every merge to <code>main</code>.</span></div>
+              <ul><li>Add an owner</li><li>Link one or more paths</li></ul>
+            </article>
+            <ul class="q-toc" style="min-width:120px"><li><a href="#" aria-current="true">Overview</a></li><li><a href="#">Setup</a></li><li><a href="#" class="q-toc__sub">Owners</a></li><li><a href="#">Limits</a></li></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="wide">
+        <h2>Page blocks: section heads, quote, pricing, band</h2>
+        <p>Compositions of the components above. See references/patterns.md.</p>
+        <div class="q-head q-head--split" style="margin-bottom:8px">
+          <h3 class="q-h1">Built for teams,<br>owned by you</h3>
+          <p class="q-lead">A split head: heading left, a short grey paragraph right. It reads like an editorial spread instead of a centred banner.</p>
+        </div>
+        <figure class="q-quote" style="margin:0">
+          <svg class="q-quote__art" viewBox="0 0 440 220" aria-hidden="true"><path d="M0 220a220 220 0 0 1 220-220h220v220H340a120 120 0 0 0-240 0z" fill="currentColor"/></svg>
+          <blockquote>“We replaced four dashboards with one page, and people actually read it now.”</blockquote>
+          <figcaption><span class="q-avatar" style="--_bg:var(--q-surface)">MK</span><span><strong style="font-weight:500;display:block">Marco Keller</strong><span class="q-muted">Head of Ops, Northfold</span></span></figcaption>
+        </figure>
+        <div class="q-grid" style="--min:250px;margin-top:6px">
+          <div class="q-frame q-price">
+            <div class="q-frame__stage">
+              <div class="q-row" style="justify-content:space-between"><h3 class="q-h3">Personal</h3><span class="q-badge q-badge--outline q-badge--sm">Early bird</span></div>
+              <div class="q-price__amount"><s>$49</s><strong>$29</strong><span>one-time</span></div>
+              <button class="q-btn q-btn--outline q-btn--block">Choose Personal</button>
+            </div>
+            <ul class="q-features" style="margin-top:12px">
+              <li><svg class="q-icon"><use href="#i-check"/></svg>All 1,200 components</li>
+              <li><svg class="q-icon"><use href="#i-check"/></svg>Lifetime updates</li>
+              <li class="is-off"><svg class="q-icon"><use href="#i-x"/></svg>Team seats</li>
+            </ul>
+          </div>
+          <div class="q-frame q-price q-price--featured q-frame--cool">
+            <div class="q-frame__stage">
+              <div class="q-row" style="justify-content:space-between"><h3 class="q-h3">Team</h3><span class="q-badge q-badge--solid q-badge--sm">Most popular</span></div>
+              <div class="q-price__amount"><s>$129</s><strong>$89</strong><span>one-time</span></div>
+              <button class="q-btn q-btn--primary q-btn--block">Choose Team</button>
+            </div>
+            <ul class="q-features" style="margin-top:12px">
+              <li><svg class="q-icon"><use href="#i-check"/></svg>Everything in Personal</li>
+              <li><svg class="q-icon"><use href="#i-check"/></svg>Up to 10 seats</li>
+              <li><svg class="q-icon"><use href="#i-check"/></svg>Priority support</li>
+            </ul>
+          </div>
+        </div>
+        <div class="q-band" style="margin-top:6px">
+          <span class="q-eyebrow">Lifetime access</span>
+          <h3 class="q-h1">Ready when you are</h3>
+          <p class="q-lead">One payment, every future update, no subscription.</p>
+          <div class="q-row"><a class="q-btn q-btn--primary q-btn--lg" href="#">Get started</a><a class="q-btn q-btn--lg" href="#">Browse components</a></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="./quiet-table.js"></script>
+<script>
+  const root = document.documentElement;
+  // Theme and tone switches (segmented radio groups)
+  function bindGroup(attr, apply) {
+    document.querySelectorAll(`[${attr}]`).forEach(btn => btn.addEventListener('click', () => {
+      btn.parentElement.querySelectorAll('[role="radio"]').forEach(b => b.setAttribute('aria-checked', String(b === btn)));
+      apply(btn.getAttribute(attr));
+    }));
+  }
+  bindGroup('data-theme-set', v => root.classList.toggle('dark', v === 'dark'));
+  bindGroup('data-tone-set', v => v === 'warm' ? root.setAttribute('data-tone', 'warm') : root.removeAttribute('data-tone'));
+
+  // Segmented controls and tabs (demo only: selection moves within a group)
+  document.querySelectorAll('.q-seg[role="tablist"], .q-tabs').forEach(list => list.addEventListener('click', e => {
+    const tab = e.target.closest('[role="tab"]'); if (!tab) return;
+    list.querySelectorAll('[role="tab"]').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+  }));
+  // Switches and chips
+  document.querySelectorAll('.q-switch').forEach(s => s.addEventListener('click', () => s.setAttribute('aria-checked', String(s.getAttribute('aria-checked') !== 'true'))));
+  document.querySelectorAll('button.q-chip:not([data-table-filter])').forEach(c => c.addEventListener('click', () => c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'))));
+  // Slider fill
+  const rng = document.getElementById('rng'), rngv = document.getElementById('rngv');
+  rng.addEventListener('input', () => { rng.style.setProperty('--_p', (rng.value / rng.max * 100) + '%'); rngv.textContent = rng.value + 'px'; });
+  // Menu
+  const menuBtn = document.getElementById('menuBtn'), menu = document.getElementById('menu');
+  menuBtn.addEventListener('click', () => { const open = menu.hidden; menu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.focus(); } });
+  // Dialog
+  document.getElementById('dlgBtn').addEventListener('click', () => document.getElementById('dlg').showModal());
+  // Demo links go nowhere
+  document.querySelectorAll('a[href="#"]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>A trail map in three layers · Ridgebook</title>
+    <link rel="stylesheet" href="../product-visuals.css" />
+    <style>
+      /* The map from layers.html, filling the page. Labels sit in the drawing's own
+         coordinates so they stay attached to their sheet at any size. */
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100svh; font: 15px/1.4 "Inter", ui-sans-serif, system-ui, sans-serif; color: var(--pv-text); }
+      .pv-frame { min-height: 100svh; border-radius: 0; display: grid; place-items: center; }
+      .pv-art { width: 100%; height: 100svh; }
+      #tracks, #route, #terrain, .plane, #guides, .tag { transition: transform .8s cubic-bezier(.22, .72, .2, 1), opacity .45s; }
+      #terrain { filter: var(--pv-shadow); }
+      #tracks { transform: translateY(-90px); transition-delay: .06s; }
+      #route { transform: translateY(-180px); transition-delay: .12s; }
+      .joined :is(#tracks, #route, #terrain) { transform: translateY(-65px); }
+      .joined :is(.plane, #guides, .tag) { opacity: 0; }
+      .tag text { font-size: 15px; font-weight: 600; letter-spacing: -.02em; fill: var(--pv-text); }
+      .tag text + text { font-size: 12.5px; font-weight: 450; letter-spacing: 0; fill: #3f5a4d; }
+      .tag path { stroke: var(--pv-accent); stroke-width: 1.4; fill: none; }
+      .tag circle { fill: var(--pv-accent); }
+      .pv-action { position: absolute; left: 24px; bottom: 24px; }
+      @media (max-width: 600px) { .tag { display: none; } }
+    </style>
+  </head>
+  <body class="pv">
+    <main class="pv-frame">
+      <svg class="pv-art" id="map" viewBox="-60 14 720 450" role="img" aria-labelledby="description">
+        <title id="description">Three aligned map sheets show a lake, a network of paths and the selected route above them.</title>
+        <defs>
+            <rect id="sheet" x="-106" y="-106" width="212" height="212" rx="9" />
+            <clipPath id="boundary"><use href="#sheet" /></clipPath>
+            <path
+              id="walk"
+              d="M-57 54L-50 30Q-47 21 -35 21H-15Q-4 21 -4 10V-27Q-4 -35 6 -35H30Q40 -35 40 -45V-56"
+            />
+            <path
+              id="paths"
+              d="M-110 15Q-70 11 -50 30L-7 78L43 110M-4 0Q63 -10 68 20T110 43M-91 -110Q-51 -77 -51 -40T-35 21M-4 -29Q-20 -60 10 -80L32 -110M44 -110L40 -56Q68 -74 109 -57M69 18L39 55Q29 71 24 106"
+            />
+            <g id="trails" fill="none" stroke-linecap="round">
+              <use href="#paths" />
+              <use href="#walk" />
+            </g>
+            <g id="contour" fill="none" stroke="#437957" stroke-width="1.6">
+              <path d="M-130 -91Q-91 -137 -50 -92T21 -64T91 -75T122 -92" />
+              <path d="M-130 -84Q-91 -130 -50 -85T21 -57T91 -68T122 -85" />
+              <path d="M-130 -77Q-91 -123 -50 -78T21 -50T91 -61T122 -78" />
+            </g>
+            <linearGradient id="grass" x2="0" y2="1">
+              <stop stop-color="#b6db8b" />
+              <stop offset="1" stop-color="#e8efb6" />
+            </linearGradient>
+            <linearGradient id="lake" x2=".6" y2="1">
+              <stop stop-color="#2c98b8" />
+              <stop offset="1" stop-color="#7fd3e5" />
+            </linearGradient>
+          </defs>
+          <!-- All three planes have a common origin. Only the vertical offsets change. -->
+          <g transform="translate(260 321)">
+            <g id="terrain">
+              <g transform="translate(0 8) matrix(1 .38 -1 .38 0 0)">
+                <use href="#sheet" fill="#6eab78" />
+              </g>
+              <g transform="matrix(1 .38 -1 .38 0 0)">
+                <use href="#sheet" fill="url(#grass)" />
+                <g clip-path="url(#boundary)">
+                  <path
+                    d="M-110 -2Q-32 -12 -38 -76Q-38 -96 11 -111H-110ZM15 110Q10 50 43 43T111 3V110Z"
+                    fill="#84bd7a"
+                  />
+                  <g opacity=".42">
+                    <use href="#contour" />
+                    <use href="#contour" transform="translate(0 23)" />
+                    <use href="#contour" transform="rotate(180)" />
+                    <use href="#contour" transform="rotate(180) translate(0 23)" />
+                  </g>
+                  <path
+                    fill="url(#lake)"
+                    stroke="#faf4c7"
+                    stroke-width="4"
+                    d="M-109 8Q-85 5 -83 36T-63 59Q-39 55 -44 76T-14 115H-110Z"
+                  />
+                  <path
+                    fill="#4b915b"
+                    d="M43 25L45 2L83 -4L101 21L86 48L54 42ZM-102 -70L-74 -88L-63 -70L-66 -35L-103 -25Z"
+                  />
+                </g>
+                <use href="#sheet" fill="none" stroke="#fffce7" stroke-width="3" />
+              </g>
+            </g>
+            <path
+              id="guides"
+              d="M-207 0V-180M207 0V-180M0 80V-100"
+              stroke="var(--pv-accent)"
+              stroke-dasharray="3 6"
+              opacity=".58"
+            />
+            <g id="tracks">
+              <g transform="matrix(1 .38 -1 .38 0 0)">
+                <use
+                  class="plane"
+                  href="#sheet"
+                  fill="#feffea"
+                  fill-opacity=".56"
+                  stroke="#fff"
+                  stroke-width="3"
+                />
+                <g clip-path="url(#boundary)">
+                  <use href="#trails" stroke="#fffef1" stroke-width="8" />
+                  <use href="#trails" stroke="#476959" stroke-width="3.2" />
+                </g>
+              </g>
+            </g>
+            <g id="route">
+              <g transform="matrix(1 .38 -1 .38 0 0)">
+                <use
+                  class="plane"
+                  href="#sheet"
+                  fill="#faffff"
+                  fill-opacity=".47"
+                  stroke="#fff"
+                  stroke-width="3"
+                />
+                <use href="#walk" fill="none" stroke="#fff" stroke-width="14" />
+                <use href="#walk" fill="none" stroke="#e64a20" stroke-width="9" stroke-linecap="round" />
+              </g>
+              <!-- Upright markers use the projected endpoints of #walk. -->
+              <circle cx="-111" cy="-1.14" r="8" fill="#fff" stroke="#cf3517" stroke-width="4" />
+              <g transform="translate(96 -6.08)">
+                <ellipse rx="19" ry="6" fill="#4d240e" opacity=".18" />
+                <path
+                  d="M0 0C-6 -8 -24 -24 -24 -40A24 24 0 1 1 24 -40C24 -24 6 -8 0 0"
+                  fill="#e64a20"
+                  stroke="#fff"
+                  stroke-width="3"
+                />
+                <circle cy="-40" r="9" fill="#fff" />
+              </g>
+            </g>
+          </g>
+        <g class="tag"><path d="M478 141H500" /><circle cx="478" cy="141" r="3" /><text x="508" y="139">Your route</text><text x="508" y="156">Lake to lookout</text></g>
+        <g class="tag"><path d="M478 231H500" /><circle cx="478" cy="231" r="3" /><text x="508" y="229">Trails</text><text x="508" y="246">Every path nearby</text></g>
+        <g class="tag"><path d="M478 321H500" /><circle cx="478" cy="321" r="3" /><text x="508" y="319">Terrain</text><text x="508" y="336">Water, woods, slope</text></g>
+      </svg>
+      <button class="pv-action" id="assemble" aria-controls="map">Join layers</button>
+    </main>
+    <script>
+      const map = document.querySelector("#map"), button = document.querySelector("#assemble"), description = document.querySelector("#description");
+      const narrow = matchMedia("(max-width: 600px)");
+      (narrow.onchange = () => map.setAttribute("viewBox", narrow.matches ? "36 14 448 450" : "-60 14 720 450"))();
+      const apart = description.textContent;
+      let timer;
+      function join(joined) {
+        map.classList.toggle("joined", joined);
+        button.textContent = joined ? "Separate layers" : "Join layers";
+        description.textContent = joined ? "A single map shows the selected path over the trails from the lake to a marker at the lookout." : apart;
+      }
+      button.onclick = () => { clearInterval(timer); join(!map.classList.contains("joined")); };
+      // ?loop is for showcases: it alternates until someone takes over with the button.
+      if (new URLSearchParams(location.search).has("loop") && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        timer = setInterval(() => join(!map.classList.contains("joined")), 2800);
+    </script>
+  </body>
+</html>

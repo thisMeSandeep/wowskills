@@ -1,8 +1,29 @@
 {
   "skills": {
+    "background-designer": {
+      "commit": "9c104a56129271e668c53af9b621c007fa9fbe6a",
+      "computedHash": "78205567d6bad889b135ebbb54dc1a2a263d994c196182155528ad09ebd34508",
+      "skillPath": "skills/background-designer/SKILL.md",
+      "source": "thisMeSandeep/peacedesigns",
+      "sourceType": "github"
+    },
+    "micro-interactions": {
+      "commit": "9c104a56129271e668c53af9b621c007fa9fbe6a",
+      "computedHash": "112b3666e675caed200b75aa386941e21d67310a45ad153064fad3fcdae45746",
+      "skillPath": "skills/micro-interactions/SKILL.md",
+      "source": "thisMeSandeep/peacedesigns",
+      "sourceType": "github"
+    },
+    "product-visuals": {
+      "commit": "9c104a56129271e668c53af9b621c007fa9fbe6a",
+      "computedHash": "d94b2994250df6f14099beb9c242092e961216b3afd8cc3bbf2e2c39507699d1",
+      "skillPath": "skills/product-visuals/SKILL.md",
+      "source": "thisMeSandeep/peacedesigns",
+      "sourceType": "github"
+    },
     "quiet-ui": {
-      "commit": "d94d3354247955bdf4e47ada3c7a349094da3fa5",
-      "computedHash": "8b145757f09c2204ae0d30050e5e93649bf9a8769007515918035277d171f78b",
+      "commit": "9c104a56129271e668c53af9b621c007fa9fbe6a",
+      "computedHash": "30f04dca1b30622c84b649cecbaf99a4447f516ad0c6b849c511cfb5a3c8b450",
       "skillPath": "skills/quiet-ui/SKILL.md",
       "source": "thisMeSandeep/peacedesigns",
       "sourceType": "github"

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Drop, upload, done · Postbox</title>
+    <link rel="stylesheet" href="../micro-interactions.css" />
+    <style>
+      /* One run: pick up, land, upload, confirm. The page drives every part from
+         data-step, so a run can stop, replay or rest at any point.
+         Without motion it stays on the finished result. */
+      :root { --ink: #1c1917; --soft: #78716c; --line: #e9e3e0; --violet: #7c3aed; --green: #15803d; --mi-accent: var(--violet); --mi-on-accent: #fff; }
+      * { box-sizing: border-box; }
+      html { overflow: hidden auto; }
+      body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px; overflow: hidden;
+        font: 15px/1.4 "Inter", ui-sans-serif, system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased;
+        background: radial-gradient(90% 90% at 30% 0, #ffeef5, #f9c6dc); }
+      .card { position: relative; width: min(500px, 100%); padding: 22px; border-radius: 30px; background: #fff; box-shadow: 0 1px 2px #83184314, 0 30px 60px -18px #83184359; }
+      .head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+      h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.03em; }
+      .again { padding: 0 14px; border: 0; border-radius: 14px; background: transparent; color: var(--soft); font: inherit; font-size: 14px; }
+      .again:hover { background: #f5f3f2; color: var(--ink); }
+      .again svg { width: 16px; height: 16px; }
+      .again span { display: inline-flex; gap: 7px; align-items: center; }
+      .zone { position: relative; height: 226px; margin-top: 12px; border-radius: 22px; background: #faf8f7; display: grid; place-items: center; transition: background .2s; }
+      .zone > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .zone > svg rect { fill: none; stroke: #d6cfcb; stroke-width: 2; stroke-dasharray: 7 8; transition: stroke .2s; }
+      .hint { text-align: center; color: var(--soft); transition: opacity .15s; }
+      .hint b { display: block; font-size: 17px; font-weight: 550; color: var(--ink); }
+      .photo { position: absolute; left: 50%; top: 50%; width: 156px; height: 156px; margin: -78px; padding: 7px; border-radius: 20px; background: #fff; box-shadow: 0 1px 3px #0002, 0 10px 22px #0002; }
+      .photo svg { display: block; width: 100%; height: 100%; border-radius: 14px; }
+      .cursor { position: absolute; left: 50%; top: 50%; width: 30px; margin: 34px 0 0 30px; opacity: 0; filter: drop-shadow(0 2px 3px #0004); }
+      .photo .tick { position: absolute; right: -13px; bottom: -13px; width: 48px; height: 48px; border-radius: 50%; border: 4px solid #fff; background: var(--green); }
+      .tick path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+      .row { display: flex; align-items: center; gap: 14px; margin-top: 18px; min-height: 48px; }
+      .row > div { flex: 1; min-width: 0; }
+      .name { display: flex; justify-content: space-between; gap: 12px; font-weight: 550; }
+      #status { color: var(--soft); font-weight: 450; font-variant-numeric: tabular-nums; }
+      .track { height: 8px; margin-top: 10px; border-radius: 9px; background: #f0ecea; overflow: hidden; }
+      .track i { display: block; height: 100%; border-radius: inherit; background: var(--violet); transform-origin: 0 50%; transition: background .25s; }
+      [data-step="done"] .track i { background: var(--green); }
+      [data-step="done"] #status { color: var(--green); }
+      [data-step="carry"] .zone, [data-step="over"] .zone { background: #f5f0ff; }
+      [data-step="over"] .zone > svg rect { stroke: var(--violet); }
+      .card:not([data-step="idle"]):not([data-step="carry"]) .hint { opacity: 0; }
+      [data-step="idle"] .row, [data-step="carry"] .row, [data-step="over"] .row { opacity: .35; }
+      .row { transition: opacity .25s; }
+      @media (max-width: 480px) { .card { padding: 16px; } }
+      @media (min-width: 1000px) and (min-height: 600px) { .card { zoom: 1.25; } }
+    </style>
+  </head>
+  <body>
+    <main class="card" id="card" data-step="done">
+      <div class="head">
+        <h1>Add a photo</h1>
+        <button class="mi-button again" id="again"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14" /></svg>Replay</span></button>
+      </div>
+      <div class="zone" aria-hidden="true">
+        <svg><rect x="1" y="1" width="calc(100% - 2px)" height="calc(100% - 2px)" rx="21" style="width: calc(100% - 2px); height: calc(100% - 2px)" /></svg>
+        <div class="hint"><b>Drop it here</b>PNG or JPG</div>
+        <div class="photo" id="photo">
+          <svg viewBox="0 0 142 142">
+            <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ff9a76" /><stop offset="1" stop-color="#ffd9a0" /></linearGradient></defs>
+            <rect width="142" height="142" fill="url(#sky)" /><circle cx="94" cy="56" r="20" fill="#fff4d6" />
+            <path d="M0 92L38 52L72 90L96 68L142 108V142H0Z" fill="#b8447c" /><path d="M0 112Q40 88 78 110T142 104V142H0Z" fill="#6d2a68" /><path d="M0 130Q50 112 142 130V142H0Z" fill="#3d1a4a" />
+          </svg>
+          <svg class="tick" id="tick" viewBox="0 0 24 24"><path id="check" pathLength="1" d="M6.5 12.5L10.5 16.5L17.5 8.5" /></svg>
+        </div>
+        <svg class="cursor" id="cursor" viewBox="0 0 24 24" style="inset: auto; left: 50%; top: 50%; height: 30px"><path d="M5 3L19 13L12.5 14L9 20Z" fill="#1c1917" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" /></svg>
+      </div>
+      <div class="row">
+        <div>
+          <div class="name"><span>evening-hills.jpg</span><span id="status">Added</span></div>
+          <div class="track"><i id="fill"></i></div>
+        </div>
+      </div>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const still = matchMedia("(prefers-reduced-motion: reduce)");
+      const SOFT = "cubic-bezier(.2,.75,.25,1)", SPRING = "cubic-bezier(.3,1.7,.5,1)";
+      const labels = { idle: "", carry: "", over: "", upload: "0%", done: "Added" };
+      let run = 0, moves = [];
+      const step = (name) => { $("card").dataset.step = name; $("status").textContent = labels[name]; };
+      const move = (el, frames, duration, easing = SOFT) => { const a = $(el).animate(frames, { duration, easing, fill: "both" }); moves.push(a); return a.finished; };
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const FAR = "translate(230px, 150px) rotate(9deg) scale(.62)";
+
+      function rest() { run++; moves.forEach((a) => a.cancel()); moves = []; step("done"); }
+
+      async function play(loop) {
+        rest();
+        if (still.matches) return;
+        const me = run, live = () => me === run;
+        try {
+          do {
+            step("idle");
+            move("tick", [{ transform: "scale(0)" }, { transform: "scale(0)" }], 1);
+            move("check", [{ strokeDashoffset: 1 }, { strokeDashoffset: 1 }], 1);
+            move("fill", [{ transform: "scaleX(0)" }, { transform: "scaleX(0)" }], 1);
+            move("photo", [{ transform: FAR, opacity: 0 }, { transform: FAR, opacity: 0 }], 1);
+            await wait(700); if (!live()) return;
+            step("carry");
+            move("cursor", [{ transform: "translate(230px,150px)", opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: "translate(0,0)", opacity: 1 }], 950, "cubic-bezier(.45,.05,.25,1)");
+            setTimeout(() => live() && step("over"), 560);
+            await move("photo", [{ transform: FAR, opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: "translate(0,-6px) rotate(-5deg) scale(1.06)", opacity: 1 }], 950, "cubic-bezier(.45,.05,.25,1)");
+            await wait(220); if (!live()) return;
+            step("upload");
+            move("cursor", [{ transform: "none", opacity: 1 }, { transform: "translate(34px,26px)", opacity: 0 }], 420);
+            await move("photo", [{ transform: "translate(0,-6px) rotate(-5deg) scale(1.06)" }, { transform: "none" }], 380, SPRING);
+            const bar = $("fill").animate([{ transform: "scaleX(0)" }, { transform: "scaleX(.62)", offset: 0.45 }, { transform: "scaleX(.7)", offset: 0.7 }, { transform: "scaleX(1)" }], { duration: 1500, fill: "both" });
+            moves.push(bar);
+            (function count() {
+              if (!live() || $("card").dataset.step !== "upload") return;
+              $("status").textContent = Math.round(new DOMMatrix(getComputedStyle($("fill")).transform).a * 100) + "%";
+              requestAnimationFrame(count);
+            })();
+            await bar.finished; if (!live()) return;
+            step("done");
+            move("tick", [{ transform: "scale(0)" }, { transform: "scale(1)" }], 340, SPRING);
+            await wait(110); if (!live()) return;
+            await move("check", [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 260);
+            await wait(2600); if (!live()) return;
+            if (loop) await move("photo", [{ transform: "none", opacity: 1 }, { transform: "translateY(-14px) scale(.96)", opacity: 0 }], 260);
+          } while (loop && live());
+        } catch { /* a cancelled run rejects; the newer one owns the page */ }
+      }
+      $("again").onclick = () => play(false);
+      still.onchange = rest;
+      // ?loop is for showcases. In a product this plays once, for a real upload.
+      play(new URLSearchParams(location.search).has("loop"));
+    </script>
+  </body>
+</html>

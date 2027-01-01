@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>One headline, six backgrounds · Background designer</title>
+    <style>
+      /* The words never change. The four richer backgrounds are the real example pages, opened at #bare to hide their own content. */
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 22px; color: #2b1710; background: radial-gradient(90% 90% at 30% 0, #fff0ea, #f7c5b2); font: 15px/1.45 Inter, "Helvetica Neue", Helvetica, "Segoe UI", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+      main { width: min(744px, 100%); }
+      .hero { --s: .517; position: relative; isolation: isolate; overflow: hidden; height: 388px; border-radius: 20px; background: #fff; box-shadow: 0 1px 2px #6b2c1522, 0 24px 44px -20px #6b2c1566; }
+      .bg { position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .3s; }
+      .bg.on { opacity: 1; }
+      .bg iframe { width: calc(100% / var(--s)); height: calc(100% / var(--s)); border: 0; transform: scale(var(--s)); transform-origin: 0 0; pointer-events: none; }
+      .wash { background: linear-gradient(160deg, #eef6ff, #bfdbfe); background: linear-gradient(160deg in oklab, #eef6ff, #dbeafe 45%, #bfdbfe); }
+      .words { position: absolute; left: 44px; top: 48px; width: 330px; }
+      h1 { margin: 0; font-size: 42px; font-weight: 500; line-height: 1.04; letter-spacing: -.04em; text-wrap: balance; }
+      .words p { margin: 14px 0 0; font-size: 16px; text-wrap: pretty; }
+      .centre .words { left: 50%; top: 26px; width: 440px; translate: -50% 0; text-align: center; }
+      .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; }
+      .pick { display: flex; gap: 2px; padding: 4px; border-radius: 99px; background: #fff; }
+      button { min-height: 36px; padding: 0 13px; border: 0; border-radius: 99px; background: none; color: #74483a; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+      button:hover { color: #2b1710; }
+      button[aria-pressed="true"] { background: #2b1710; color: #fff; }
+      :focus-visible { outline: 2px solid #2b1710; outline-offset: 2px; }
+      #why { margin: 0; text-align: right; font-size: 14px; color: #5e3527; }
+      @media (max-width: 700px) {
+        body { padding: 16px; }
+        .hero { --s: .6; height: 460px; }
+        .words, .centre .words { left: 24px; top: 32px; width: calc(100% - 48px); translate: none; }
+        h1 { font-size: 34px; }
+        .bar { flex-direction: column; align-items: stretch; }
+        .pick { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 26px; }
+        button { min-height: 44px; }
+        #why { text-align: center; }
+      }
+      @media (min-width: 1000px) and (min-height: 600px) { main { zoom: 1.25; } }
+      @media (prefers-reduced-motion: reduce) { .bg { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="hero">
+        <div class="bg" data-bg="plain"></div>
+        <div class="bg wash" data-bg="wash"></div>
+        <div class="bg" data-bg="folds"></div>
+        <div class="bg" data-bg="dissolve"></div>
+        <div class="bg on" data-bg="scene"><iframe src="scene.html#bare" title="" tabindex="-1" aria-hidden="true"></iframe></div>
+        <div class="bg" data-bg="stage"></div>
+        <div class="words"><h1>Leave before the city wakes</h1><p>Quiet morning walks, picked for the light and the weather.</p></div>
+      </div>
+      <div class="bar">
+        <div class="pick" role="group" aria-label="Background"></div>
+        <p id="why" aria-live="polite"></p>
+      </div>
+    </main>
+    <script>
+      // name: [headline colour, paragraph colour, centred, when to choose it]
+      const looks = {
+        plain: ["#18181b", "#55555e", false, "For work and long reading"],
+        wash: ["#0b1b4d", "#33457a", false, "Calm, with little to show"],
+        folds: ["#2a1065", "#4a2f8a", false, "Personal and restful"],
+        dissolve: ["#ffffff", "#e6fff1", true, "Technical and exact"],
+        scene: ["#3b1530", "#6b3f58", false, "Places, stories, seasons"],
+        stage: ["#10192b", "#33415a", true, "Gives a product a place"],
+      };
+      const hero = document.querySelector(".hero"), pick = document.querySelector(".pick"), why = document.querySelector("#why");
+      function show(name) {
+        const [ink, soft, centre, text] = looks[name];
+        for (const bg of document.querySelectorAll(".bg")) {
+          const on = bg.dataset.bg === name;
+          bg.classList.toggle("on", on);
+          if (on && !bg.firstChild && !["plain", "wash"].includes(name))
+            bg.innerHTML = `<iframe src="${name}.html#bare" title="" tabindex="-1" aria-hidden="true"></iframe>`;
+        }
+        hero.classList.toggle("centre", centre);
+        hero.style.color = ink;
+        hero.querySelector("p").style.color = soft;
+        why.textContent = text;
+        for (const b of pick.children) b.setAttribute("aria-pressed", b.dataset.name === name);
+      }
+      for (const name in looks) {
+        const b = document.createElement("button");
+        b.type = "button"; b.dataset.name = name; b.textContent = name[0].toUpperCase() + name.slice(1); b.onclick = () => show(name);
+        pick.append(b);
+      }
+      show("scene");
+    </script>
+  </body>
+</html>

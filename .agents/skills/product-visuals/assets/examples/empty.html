@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Saved places · Ridgebook</title>
+    <link rel="stylesheet" href="../product-visuals.css" />
+    <style>
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        background: var(--pv-page);
+        color: var(--pv-text);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(90%, 380px);
+        text-align: center;
+        padding: 32px 0;
+      }
+      .pv-art {
+        width: 144px;
+        margin: 0 auto 16px;
+        color: var(--pv-accent);
+      }
+      h1 {
+        font:
+          500 34px/1.1 Georgia,
+          serif;
+        letter-spacing: -0.055em;
+        margin: 0 0 12px;
+      }
+      p {
+        max-width: 32ch;
+        margin: 0 auto;
+        color: var(--pv-muted);
+      }
+      label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        margin-top: 36px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      input {
+        accent-color: var(--pv-accent);
+        width: 18px;
+        height: 18px;
+      }
+      input:focus-visible {
+        outline: 3px solid var(--pv-focus);
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body class="pv">
+    <main>
+      <svg
+        class="pv-art"
+        viewBox="0 0 144 110"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+      >
+        <g transform="rotate(-6 72 55)">
+          <path d="M14 40L52 29L92 43L130 32V87L92 98L52 84L14 95Z" fill="var(--pv-ground)" />
+          <path d="M52 29L92 43V98L52 84Z" fill="var(--pv-dot)" fill-opacity=".35" />
+          <path d="M52 29V84M92 43V98" />
+          <path d="M25 76Q23 46 41 58T73 65" stroke-dasharray="3 6" />
+          <ellipse cx="75" cy="66" rx="11" ry="4" fill="var(--pv-accent)" opacity=".22" stroke="none" />
+        </g>
+        <path d="M76 61C71 53 54 39 54 27A22 22 0 1 1 98 27C98 39 81 53 76 61Z" fill="var(--pv-page)" />
+        <circle cx="76" cy="27" r="8" />
+      </svg>
+      <h1>No saved places yet</h1>
+      <p>Choose Save on a trail or lookout to find it here on your next trip.</p>
+      <label><input type="checkbox" data-pv-dark />Dark mode</label>
+    </main>
+  </body>
+</html>

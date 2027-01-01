@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Print order · Saltmarsh Prints</title>
+  <link rel="stylesheet" href="../micro-interactions.css">
+  <link rel="stylesheet" href="../specimens.css">
+  <script defer src="../micro-interactions.js"></script>
+  <script defer src="../specimens.js"></script>
+  <script defer src="order.js"></script>
+  <style>
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    main { padding-bottom: 110px; }
+    .panel + .panel, fieldset + .panel { margin-top: 20px; }
+    .bag { position: relative; display: inline-flex; }
+    .bag svg { width: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+    .mi-badge { position: absolute; left: 17px; top: -8px; min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 650; line-height: 20px; text-align: center; }
+    .prints { margin: 14px 0 0; padding: 0; list-style: none; }
+    .prints li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--rule); background: var(--panel); }
+    .prints svg { width: 58px; border-radius: 8px; flex: none; }
+    .prints div { flex: 1; min-width: 0; }
+    .prints strong { display: block; font-weight: 600; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .stepper { display: inline-flex; align-items: center; border: 1px solid var(--rule); border-radius: 99px; }
+    .stepper button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; font-size: 1.25rem; cursor: pointer; }
+    .stepper button:hover { background: var(--well); }
+    .stepper button[aria-disabled="true"] { opacity: .4; cursor: default; }
+    .stepper button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .stepper output { min-width: 2.2em; text-align: center; font-weight: 650; font-size: 1.1rem; }
+    .mi-tabs { width: fit-content; margin: 16px 0 14px; gap: 2px; }
+    .mi-tabs [role="tab"] { padding: 0 16px; border-radius: 99px; color: var(--muted); font-size: .95rem; font-weight: 550; }
+    .mi-tabs [aria-selected="true"] { color: var(--ink); }
+    .mi-panels ul { margin: 10px 0 0; padding-left: 1.2em; color: var(--muted); }
+    .shop { display: grid; margin-top: 14px; }
+    .shop > * { display: grid; gap: 7px; align-content: start; }
+    .shop .mi-skeleton { height: 1em; margin-block: .25em; }
+    .total { font-size: 1.5rem; font-weight: 620; letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; margin: 0; }
+    fieldset { border: 0; padding: 0; min-width: 0; }
+    .mi-button svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    [role="status"], .problem { min-height: 1.5em; margin-top: 12px; }
+    .problem { color: var(--splice); }
+    .mi-stack { position: fixed; z-index: 5; bottom: 20px; left: 50%; width: min(400px, calc(100% - 32px)); margin-left: calc(min(400px, 100% - 32px) / -2); }
+    .toast { display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 18px; border: 1px solid var(--rule); border-radius: 18px; background: var(--panel); box-shadow: 0 8px 24px -8px #0004; font-size: .94rem; }
+    .toast span { flex: 1; min-width: 0; }
+    .toast button { min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 13px; background: var(--well); font-weight: 600; cursor: pointer; }
+    .toast button:last-child { background: none; font-weight: 400; }
+  </style>
+</head>
+<body class="narrow">
+<header>
+  <div class="brand">Saltmarsh Prints</div>
+  <nav aria-label="Display preferences">
+    <label class="mi-toggle"><input type="checkbox" id="theme">Dark</label>
+    <label class="mi-toggle"><input type="checkbox" id="motion">Reduce motion</label>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <span class="kicker">Simulated order / nothing is sent</span>
+    <h1>Your print order</h1>
+    <p>Remove a print and bring it back, change the number of sets, then place the order.</p>
+  </div>
+  <form>
+    <fieldset>
+      <section class="panel">
+        <div class="row">
+          <h2 id="prints-title" tabindex="-1">Prints</h2>
+          <span class="bag" role="img" aria-label="4 prints in this order">
+            <svg viewBox="0 0 28 28"><path d="M5 9h18l1.5 15h-21Z M9.5 12V8a4.5 4.5 0 0 1 9 0v4"/></svg>
+            <span class="mi-badge" data-count="4">4</span>
+          </span>
+        </div>
+        <ul class="prints" aria-labelledby="prints-title"></ul>
+        <p class="empty" hidden>No prints left. Undo a removal to continue.</p>
+      </section>
+      <section class="panel">
+        <div class="row">
+          <div><h2>Sets</h2><p>Each set has one of every print.</p></div>
+          <div class="stepper" role="group" aria-label="Number of sets">
+            <button type="button" data-step="-1" aria-label="One set fewer">−</button>
+            <output><span class="mi-digits" aria-hidden="true">9</span><span class="visually-hidden" id="sets">9 sets</span></output>
+            <button type="button" data-step="1" aria-label="One set more">+</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2 id="details">Print details</h2>
+        <div class="mi-tabs" role="tablist" aria-labelledby="details">
+          <span class="mi-marker" role="presentation"></span>
+          <button type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true">Paper</button>
+          <button type="button" role="tab" id="t2" aria-controls="p2">Size and trim</button>
+          <button type="button" role="tab" id="t3" aria-controls="p3">Care</button>
+        </div>
+        <div class="mi-panels">
+          <div role="tabpanel" id="p1" aria-labelledby="t1" tabindex="0"><p>Cotton paper with a soft matte surface. It keeps dark areas deep without glare.</p></div>
+          <div role="tabpanel" id="p2" aria-labelledby="t2" tabindex="0" hidden><p>Every print is 20 × 25 cm.</p><ul><li>White border of 1 cm on each side</li><li>Trimmed by hand after drying</li><li>Fits a standard 20 × 25 cm frame</li></ul></div>
+          <div role="tabpanel" id="p3" aria-labelledby="t3" tabindex="0" hidden><p>Hold prints by the edges and keep them out of direct sun.</p></div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="row"><h2>Collect from</h2><button type="button" class="mi-button" id="shop"><span>Try another shop</span></button></div>
+        <div class="mi-swap shop" aria-busy="false">
+          <div data-when="loading" aria-hidden="true"><span class="mi-skeleton" style="width:38%"></span><span class="mi-skeleton" style="width:62%"></span></div>
+          <div data-when="ready" data-active><strong id="shop-name">Tidemill Lane</strong><span id="shop-info">Ready on Thursday, open until 18:00</span></div>
+        </div>
+      </section>
+    </fieldset>
+    <section class="panel">
+      <div class="row">
+        <div><p>Total</p><p class="total">£144.00</p></div>
+        <button class="mi-button primary" id="place" type="submit">
+          <span class="mi-swap">
+            <span data-when="idle" data-active>Place order</span>
+            <span data-when="pending"><i class="mi-spinner" aria-hidden="true"></i>Placing order</span>
+            <span data-when="done"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.5 3.5L13 4.5"/></svg>Order placed</span>
+          </span>
+        </button>
+      </div>
+      <p class="problem" role="alert"></p>
+      <label class="mi-toggle"><input type="checkbox" id="fail">Make the next attempt fail</label>
+    </section>
+  </form>
+  <p role="status" class="visually-hidden"></p>
+</main>
+<ol class="mi-stack" aria-label="Notifications"></ol>
+<footer><a href="../demo.html">All micro-interactions</a><a href="settings.html">Episode settings</a></footer>
+</body>
+</html>

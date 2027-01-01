@@ -1,0 +1,42 @@
+---
+import CopyButton from './CopyButton.astro';
+import { ALL, agents, command, words } from '../data/install';
+
+interface Props { skill?: string; heading: string }
+const { skill = ALL, heading } = Astro.props;
+---
+<section class="install" aria-labelledby="install-title">
+  <div class="install__head">
+    <h2 class="q-h3" id="install-title">{heading}</h2>
+    <label class="install__agent">
+      <span class="q-sr">Your agent</span>
+      <select class="q-field q-select" data-agent>
+        <option value="">Any agent</option>
+        {agents.map(a => <option value={a.id}>{a.name}</option>)}
+      </select>
+    </label>
+  </div>
+  <div class="install__code"><code id="cmd" data-command={skill}>{words(command(skill)).map((w, i) => <>{i > 0 && ' '}<span>{w}</span></>)}</code></div>
+  <div class="install__foot">
+    <p class="q-small">Run it in your project folder. It asks before it writes anything.</p>
+    <CopyButton label="Copy command" target="cmd" what="install command" variant="primary" />
+  </div>
+</section>
+
+<style>
+  .install { display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 1px solid var(--q-line); border-radius: var(--q-r-xl); background: var(--q-surface); text-align: left; }
+  .install__head, .install__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .install__agent { flex: none; width: 150px; }
+  /* Two lines tall from the start, so choosing an agent does not move the page */
+  .install__code { min-height: 73px; padding: 14px 16px; border: 1px solid var(--q-line); border-radius: var(--q-r-md); background: var(--q-sunken); color: var(--q-text-2); }
+  .install__code > code { font: 400 13px/1.65 var(--q-font-mono); overflow-wrap: anywhere; }
+  .install__code > code > :global(span) { display: inline-block; max-width: 100%; }
+  .install__foot p { margin: 0; text-wrap: pretty; }
+  @media (max-width: 480px) {
+    .install { padding: 16px; }
+    .install__head { flex-wrap: wrap; }
+    .install__agent { width: 100%; }
+    .install__code { min-height: 94px; }
+    .install__foot { flex-direction: column; align-items: stretch; gap: 10px; }
+  }
+</style>

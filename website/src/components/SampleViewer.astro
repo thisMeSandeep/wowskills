@@ -1,0 +1,53 @@
+---
+import Icon from './Icon.astro';
+import type { Sample } from '../data/skills';
+/** Shows finished pages in a frame. The frame ignores the pointer until asked, so it never traps scrolling. */
+interface Props { samples: Sample[]; title: string }
+const { samples, title } = Astro.props;
+---
+<div class="viewer" data-viewer>
+  <div class="viewer__bar">
+    {samples.length > 1
+      ? <div class="q-seg" role="group" aria-label="Samples">{samples.map((s, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-src={s.src}>{s.label}</button>)}</div>
+      : <span class="q-small">{samples[0].label}</span>}
+    <a class="q-btn q-btn--sm q-btn--ghost" href={samples[0].src} target="_blank" rel="noopener" data-open>Open full page<Icon name="out" /></a>
+  </div>
+  <div class="viewer__stage">
+    <iframe src={samples[0].src} title={`${title} sample: ${samples[0].label}`} data-title={title} loading="lazy" tabindex="-1"></iframe>
+    <button type="button" class="viewer__start" data-start><span class="q-btn q-btn--outline">Click to explore</span></button>
+  </div>
+</div>
+
+<style>
+  .viewer { padding: 6px; border: 1px solid var(--q-line); border-radius: var(--q-r-xl); background: var(--q-surface); }
+  .viewer__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px 10px; }
+  .viewer__bar > span { padding-left: 8px; }
+  .viewer__bar > a { flex: none; }
+  .viewer__stage { position: relative; height: clamp(420px, 62vh, 620px); overflow: hidden; border: 1px solid var(--q-line); border-radius: 14px; background: var(--q-sunken); }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .viewer__start { position: absolute; inset: 0; display: grid; place-items: end start; width: 100%; padding: 0 0 20px 20px; border: 0; background: none; cursor: pointer; }
+  .viewer__start .q-btn { box-shadow: var(--q-sh-md); }
+  .viewer__start:focus-visible { outline-offset: -4px; }
+  @media (max-width: 560px) { .viewer__bar > a { font-size: 0; gap: 0; } }
+</style>
+
+<script>
+  import { currentTheme } from '../scripts/theme';
+  const paint = (frame: HTMLIFrameElement) => { const root = frame.contentDocument?.documentElement; if (root) root.dataset.theme = currentTheme(); };
+
+  for (const viewer of document.querySelectorAll<HTMLElement>('[data-viewer]')) {
+    const frame = viewer.querySelector('iframe')!, start = viewer.querySelector<HTMLButtonElement>('[data-start]')!;
+    const open = viewer.querySelector<HTMLAnchorElement>('[data-open]')!, buttons = [...viewer.querySelectorAll<HTMLButtonElement>('[data-src]')];
+    frame.addEventListener('load', () => paint(frame));
+    paint(frame);
+    addEventListener('themechange', () => paint(frame));
+    start.addEventListener('click', () => { start.hidden = true; frame.tabIndex = 0; frame.focus(); });
+    for (const button of buttons) button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
+      frame.src = open.href = button.dataset.src!;
+      frame.title = `${frame.dataset.title} sample: ${button.textContent}`;
+      start.hidden = false; frame.tabIndex = -1;
+    });
+  }
+</script>

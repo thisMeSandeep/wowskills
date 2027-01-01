@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice editor · Hushline</title>
+  <link rel="stylesheet" href="../micro-interactions.css">
+  <link rel="stylesheet" href="../specimens.css">
+  <script defer src="../specimens.js"></script>
+</head>
+<body class="studio">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M3 14v5m6-11v16m7-21v26m7-20v14m6-10v6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    Hushline
+  </div>
+  <nav aria-label="Display preferences">
+    <label class="mi-toggle"><input type="checkbox" id="theme">Dark</label>
+    <label class="mi-toggle"><input type="checkbox" id="motion">Reduce motion</label>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <span class="kicker">Voice editor</span>
+    <h1>Keep the conversation flowing.</h1>
+    <p>Hear the people behind the microphones. Hushline trims awkward gaps and evens out voices in your podcast. Try the visual previews below.</p>
+  </div>
+  <section class="grid" aria-label="Editing previews">
+    <article class="panel preview">
+      <div>
+        <h2>Trim long pauses</h2>
+        <p>Shorten the gap between speakers without cutting into either voice.</p>
+      </div>
+      <div class="timeline" aria-hidden="true" dir="ltr">
+        <div class="line track"><span>01 / Dialogue</span><span class="note">Trim 0.8 s</span></div>
+        <svg viewBox="0 0 460 128">
+          <rect class="clip" x="20" y="14" width="168" height="100" rx="7"/>
+          <path class="wave" d="M29 62v4 M34 60v8 M39 61v6 M44 57v14 M49 52v24 M54 56v16 M59 45v38 M64 38v52 M69 44v40 M74 51v26 M79 47v34 M84 55v18 M89 57v14 M94 60v8 M99 59v10 M104 56v16 M109 58v12 M114 53v22 M119 48v32 M124 40v48 M129 27v74 M134 32v64 M139 36v56 M144 45v38 M149 37v54 M154 50v28 M159 55v18 M164 54v20 M169 59v10 M174 61v6 M179 62v4"/>
+          <g data-beat=".06" style="--move:scaleX(.1); --alpha:0">
+            <rect class="interval" x="193" y="14" width="74" height="100" rx="6"/>
+            <path class="rule" d="M198 64h64"/>
+          </g>
+          <g data-beat=".19" style="--move:translateX(-80px)">
+            <rect class="clip" x="272" y="14" width="168" height="100" rx="7"/>
+            <path class="wave" d="M281 62v4 M286 61v6 M291 57v14 M296 60v8 M301 55v18 M306 49v30 M311 42v44 M316 48v32 M321 39v50 M326 55v18 M331 51v26 M336 57v14 M341 59v10 M346 61v6 M351 60v8 M356 56v16 M361 53v22 M366 45v38 M371 38v52 M376 31v66 M381 40v48 M386 44v40 M391 52v24 M396 48v32 M401 55v18 M406 60v8 M411 58v12 M416 59v10 M421 57v14 M426 60v8 M431 62v4"/>
+          </g>
+        </svg>
+        <div class="line track"><span>00:08</span><span>00:10</span><span>00:12</span></div>
+      </div>
+      <div class="line">
+        <span class="note">Visual preview</span>
+        <button class="mi-button" type="button">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 14 8 4 14Z"/></svg>
+          <span>Replay</span>
+        </button>
+      </div>
+    </article>
+    <article class="panel preview">
+      <div>
+        <h2>Balance voices</h2>
+        <p>Bring a quiet guest and a loud host to the same listening level.</p>
+      </div>
+      <div class="timeline" aria-hidden="true" dir="ltr">
+        <div class="line track"><span>02 / Interview</span><span class="note">−16 LUFS</span></div>
+        <svg viewBox="0 0 460 128">
+          <rect class="clip" x="20" y="14" width="420" height="100" rx="7"/>
+          <path class="wave" d="M30 62v4 M35 60v8 M40 61v6 M45 56v16 M50 50v28 M55 55v18 M60 42v44 M65 34v60 M70 41v46 M75 49v30 M80 44v40 M85 54v20 M90 56v16 M95 60v8 M100 59v10 M105 55v18 M110 57v14 M115 52v24 M120 46v36 M125 36v56 M130 21v86 M135 27v74 M140 31v66 M145 42v44 M150 33v62 M155 48v32 M160 54v20 M165 53v22 M170 59v10 M175 61v6 M180 62v4" data-beat=".03" style="--move:scaleY(.68)"/>
+          <path class="wave" d="M185 63v2 M190 63v2 M195 62v4 M200 63v2 M205 61v6 M210 59v10 M215 57v14 M220 59v10 M225 55v18 M230 61v6 M235 60v8 M240 62v4 M245 63v2 M250 63v2 M255 63v2 M260 62v4 M265 61v6 M270 58v12 M275 55v18 M280 53v22 M285 56v16 M290 57v14 M295 60v8 M300 59v10 M305 61v6 M310 63v2 M315 62v4 M320 63v2 M325 62v4 M330 63v2 M335 63v2" data-beat=".15" style="--move:scaleY(2.65)"/>
+          <path class="wave" d="M340 61v6 M345 60v8 M350 57v14 M355 62v4 M360 58v12 M365 50v28 M370 46v36 M375 33v62 M380 24v80 M385 27v74 M390 36v56 M395 41v46 M400 34v60 M405 46v36 M410 52v24 M415 55v18 M420 59v10 M425 60v8 M430 62v4" data-beat=".25" style="--move:scaleY(.75)"/>
+          <path class="rule" d="M14 34h432M14 94h432"/>
+        </svg>
+        <div class="line track"><span>00:08</span><span>00:10</span><span>00:12</span></div>
+      </div>
+      <div class="line">
+        <span class="note">Visual preview</span>
+        <button class="mi-button" type="button">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 14 8 4 14Z"/></svg>
+          <span>Replay</span>
+        </button>
+      </div>
+    </article>
+  </section>
+</main>
+<footer>
+  <a href="../demo.html">All micro-interactions</a>
+  <a href="settings.html">Episode settings</a>
+</footer>
+</body>
+</html>

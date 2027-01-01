@@ -1,0 +1,228 @@
+/* Optional web primitives. Inherit the host's typography and colours.
+   Set --mi-accent and --mi-on-accent as a contrasting pair on the host. */
+:root {
+  --mi-press: 90ms;
+  --mi-release: 150ms;
+  --mi-change: 180ms;
+  --mi-replay: 1400ms;
+  --mi-ease: cubic-bezier(.2, .75, .25, 1);
+  --mi-enter: 200ms;
+  --mi-exit: 100ms;
+  --mi-blur: 4px;
+}
+
+.mi-button, .mi-toggle, .mi-choice label, .mi-disclosure summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6em;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  cursor: pointer;
+}
+.mi-button:disabled { cursor: default; opacity: .65; }
+.mi-button:focus-visible, .mi-toggle input:focus-visible,
+.mi-choice label:has(:focus-visible), .mi-disclosure summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.mi-toggle input {
+  appearance: none;
+  flex: none;
+  margin: 0;
+  width: 40px;
+  height: 24px;
+  padding: 3px;
+  border: 1px solid currentColor;
+  border-radius: 20px;
+  color: inherit;
+  cursor: inherit;
+}
+.mi-toggle input::before {
+  display: block;
+  content: "";
+  background: currentColor;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+}
+.mi-toggle input:checked { background: var(--mi-accent, Highlight); border-color: transparent; }
+.mi-toggle input:checked::before {
+  background: var(--mi-on-accent, HighlightText);
+  transform: translateX(100%);
+}
+.mi-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  isolation: isolate;
+  border-radius: .85em;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.mi-choice::before {
+  content: "";
+  grid-area: 1 / 1;
+  z-index: -1;
+  box-shadow: inset 0 0 0 2px var(--mi-accent, Highlight);
+  border-radius: .65em;
+}
+.mi-choice label { position: relative; grid-area: 1 / 1; border-radius: .65em; }
+.mi-choice label + label { grid-column: 2; }
+.mi-choice input {
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
+}
+.mi-choice label:has(:checked) { font-weight: 700; }
+.mi-choice:has(label + label :checked)::before { transform: translateX(100%); }
+.mi-choice label:has(:focus-visible) { outline-color: var(--mi-focus, Highlight); }
+.mi-disclosure summary { list-style: none; }
+.mi-disclosure summary::-webkit-details-marker { display: none; }
+.mi-disclosure summary::after {
+  content: "";
+  width: .45em;
+  height: .45em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.mi-disclosure[open] summary::after { transform: rotate(225deg); }
+.mi-toggle:dir(rtl) input:checked::before,
+.mi-choice:dir(rtl):has(label + label :checked)::before { transform: translateX(-100%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduce"]) {
+    .mi-button > span { transition: transform var(--mi-release) var(--mi-ease); }
+    .mi-button:enabled:active > span {
+      transform: translateY(1px);
+      transition-duration: var(--mi-press);
+    }
+    .mi-toggle input::before, .mi-disclosure summary::after, .mi-choice::before {
+      transition: transform var(--mi-change) var(--mi-ease);
+    }
+  }
+}
+@media (forced-colors: active) {
+  .mi-toggle input, .mi-choice input {
+    appearance: auto;
+    position: static;
+    opacity: 1;
+    width: 1.25em;
+    height: 1.25em;
+    padding: 0;
+  }
+  .mi-toggle input::before, .mi-choice::before { display: none; }
+  .mi-choice label:has(:checked) { color: CanvasText; }
+}
+
+/* State transitions. Pair with micro-interactions.js or set the same
+   attributes from your framework. See references/transitions.md. */
+
+/* Swap: stacked states share one cell, so the largest reserves the space. */
+.mi-swap { display: inline-grid; }
+.mi-swap > * { grid-area: 1 / 1; min-width: 0; }
+.mi-swap > :not([data-active]) { opacity: 0; visibility: hidden; }
+.mi-button .mi-swap > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+}
+.mi-spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+}
+.mi-skeleton { display: block; border-radius: .4em; background: color-mix(in srgb, currentColor 13%, transparent); }
+
+/* Digits: only the characters that differ are layered. */
+.mi-digits { display: inline-flex; font-variant-numeric: tabular-nums; white-space: pre; }
+.mi-digits > span { display: inline-grid; }
+.mi-digits > span > * { grid-area: 1 / 1; }
+
+/* Badge: grows out of the thing it counts. */
+.mi-badge { transform-origin: 0 100%; }
+.mi-badge[data-count="0"] { opacity: 0; visibility: hidden; }
+
+/* Tabs: one marker for any number of options. */
+.mi-tabs { position: relative; isolation: isolate; display: flex; }
+.mi-tabs [role="tab"] {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.mi-tabs [role="tab"]:focus-visible, .mi-stack button:focus-visible {
+  outline: 2px solid var(--mi-focus, currentColor);
+  outline-offset: 2px;
+}
+.mi-marker {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  left: 0;
+  width: var(--mi-w, 0);
+  transform: translateX(var(--mi-x, 0));
+  border-radius: 99px;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.mi-panels { position: relative; }
+.mi-panels > [data-leaving] { position: absolute; inset: 0 0 auto; pointer-events: none; }
+
+/* Stack: newest in front. Hover or keyboard focus fans it out. */
+.mi-stack { position: relative; margin: 0; padding: 0; list-style: none; }
+.mi-stack > li {
+  position: absolute;
+  inset: auto 0 0;
+  transform-origin: 50% 0;
+  transform: translateY(calc(var(--mi-i, 0) * -10px)) scale(calc(1 - var(--mi-i, 0) * .05));
+}
+.mi-stack > [data-buried] { opacity: 0; }
+.mi-stack:is(:hover, :focus-within) > li { transform: translateY(calc(var(--mi-y, 0px) * -1)); opacity: 1; }
+.mi-stack > li::after { content: ""; position: absolute; inset: 100% 0 auto; height: 10px; }
+.mi-stack > li[data-leaving] { opacity: 0; pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduce"]) {
+    .mi-swap > * {
+      transition: opacity var(--mi-enter) var(--mi-ease), filter var(--mi-enter) var(--mi-ease),
+        transform var(--mi-enter) var(--mi-ease), visibility var(--mi-enter);
+    }
+    .mi-swap > :not([data-active]) {
+      filter: blur(var(--mi-blur));
+      transform: scale(.97);
+      transition-duration: var(--mi-exit);
+    }
+    .mi-spinner { animation: mi-spin .8s linear infinite; }
+    [data-active] .mi-skeleton { animation: mi-pulse 1.4s ease-in-out infinite alternate; }
+    .mi-badge {
+      transition: transform var(--mi-enter) var(--mi-ease), opacity var(--mi-enter), visibility var(--mi-enter);
+    }
+    .mi-badge[data-count="0"] { transform: translate(-30%, 30%) scale(.2); transition-duration: var(--mi-exit); }
+    .mi-tabs[data-ready] .mi-marker {
+      transition: transform var(--mi-enter) var(--mi-ease), width var(--mi-enter) var(--mi-ease);
+    }
+    .mi-stack > li {
+      transition: transform var(--mi-enter) var(--mi-ease), opacity var(--mi-enter), filter var(--mi-enter);
+    }
+    .mi-stack > li[data-leaving] { filter: blur(var(--mi-blur)); transition-duration: var(--mi-exit); }
+    @starting-style {
+      .mi-stack > li { opacity: 0; filter: blur(var(--mi-blur)); transform: translateY(60%); }
+    }
+  }
+}
+@keyframes mi-spin { to { transform: rotate(1turn); } }
+@keyframes mi-pulse { to { opacity: .5; } }
+@media (forced-colors: active) {
+  .mi-marker { border: 2px solid Highlight; }
+  .mi-skeleton { border: 1px solid GrayText; }
+}

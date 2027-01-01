@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Episode settings · Hushline</title>
+  <link rel="stylesheet" href="../micro-interactions.css">
+  <link rel="stylesheet" href="../specimens.css">
+  <script defer src="../specimens.js"></script>
+</head>
+<body class="narrow">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M3 14v5m6-11v16m7-21v26m7-20v14m6-10v6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    Hushline
+  </div>
+  <nav aria-label="Display preferences">
+    <label class="mi-toggle"><input type="checkbox" id="theme">Dark</label>
+    <label class="mi-toggle"><input type="checkbox" id="motion">Reduce motion</label>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <span class="kicker">Night trains / Episode 18</span>
+    <h1>Episode settings</h1>
+    <p>Set up the mix for “Crossing the salt flats”. Changes apply to this local preview until you leave the page.</p>
+  </div>
+  <section class="panel settings" aria-label="Episode settings">
+    <div class="setting">
+      <div>
+        <h2 id="channels">Audio channels</h2>
+        <p id="format">One channel for a spoken interview.</p>
+      </div>
+      <div class="mi-choice" role="radiogroup" aria-labelledby="channels" aria-describedby="format">
+        <label><input name="channels" type="radio" id="mono" checked>Mono</label>
+        <label><input name="channels" type="radio" id="stereo">Stereo</label>
+      </div>
+    </div>
+    <div class="setting">
+      <div>
+        <h2>Episode notes</h2>
+        <p>Attach the edited transcript to the show notes.</p>
+      </div>
+      <label class="mi-toggle"><input type="checkbox" checked>Include transcript</label>
+    </div>
+    <div class="setting">
+      <div>
+        <h2>Episode ID</h2>
+        <code>HL-7462-018</code>
+        <p role="status">Use this ID to reference the episode.</p>
+      </div>
+      <button type="button" class="mi-button primary" id="copy"><span>Copy ID</span></button>
+    </div>
+    <details class="mi-disclosure">
+      <summary>Which format should I choose?</summary>
+      <p>Choose mono when both voices should sound centred. Choose stereo when the left and right channels carry different sounds, such as footsteps crossing a room.</p>
+    </details>
+  </section>
+</main>
+<footer>
+  <a href="../demo.html">All micro-interactions</a>
+  <a href="studio.html">Editing previews</a>
+</footer>
+</body>
+</html>

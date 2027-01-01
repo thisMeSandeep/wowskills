@@ -1,0 +1,11 @@
+---
+import Icon from './Icon.astro';
+/** Copies the text of `target`, or builds a command for `skill` from the chosen agent. */
+interface Props { label?: string; target?: string; text?: string; skill?: string; what: string; variant?: string }
+const { label = 'Copy', target, text, skill, what, variant = 'ghost' } = Astro.props;
+---
+<button type="button" class={`q-btn q-btn--sm q-btn--${variant} copy`} data-copy data-copy-target={target} data-copy-text={text} data-copy-skill={skill} data-what={what} aria-label={`${label}: ${what}`}>
+  <span class="copy__state" data-when="idle"><Icon name="copy" />{label}</span>
+  <span class="copy__state" data-when="done" aria-hidden="true"><Icon name="check" />Copied</span>
+  <span class="copy__state" data-when="failed" aria-hidden="true">Failed</span>
+</button>

@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import InstallPanel from '../components/InstallPanel.astro';
+import SkillCard from '../components/SkillCard.astro';
+import { skills } from '../data/skills';
+
+const spans = [4, 2, 2, 4, 3, 3];
+---
+<Base title="WowSkills: skills for agents that make things" description="Skills that teach your AI agent to make music, artwork, lessons, diagrams and codebase maps. Install them with one command.">
+  <section class="hero">
+    <div class="hero__text">
+      <h1 class="q-display">Skills for agents that make things</h1>
+      <p class="q-lead">Music, artwork, lessons, diagrams and maps, made by the agent you already use.</p>
+    </div>
+    <div class="hero__panel"><InstallPanel heading={`Install all ${skills.length} skills`} /></div>
+    <a class="hero__credit" href="/skills/art-forge/">Scenery drawn by Art Forge</a>
+  </section>
+
+  <section class="q-container block" id="skills" aria-labelledby="skills-title">
+    <div class="block__head">
+      <h2 class="q-h1" id="skills-title">Or pick the one you need</h2>
+      <p class="q-lead">Everything shown here was made with the skill itself.</p>
+    </div>
+    <div class="q-bento">{skills.map((skill, i) => <SkillCard skill={skill} span={spans[i] ?? 3} />)}</div>
+  </section>
+
+  <section class="q-container block questions" id="questions" aria-labelledby="questions-title">
+    <h2 class="q-h1" id="questions-title">Questions</h2>
+    <div>
+      <details class="q-acc"><summary>What is a skill?</summary><div>A folder of instructions and small scripts that your agent reads when a task calls for it. Once Music Forge is installed, for example, you ask for a song in your own words and your agent knows how to compose and render one.</div></details>
+      <details class="q-acc"><summary>Which agents work?</summary><div>Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode and others that support agent skills. Choose yours in the install box, or leave it on “Any agent” and the installer will ask.</div></details>
+      <details class="q-acc"><summary>What do I need on my computer?</summary><div>Node.js. The installer needs version 22.20 or later. The skills’ own scripts run on version 18 and install no packages.</div></details>
+      <details class="q-acc"><summary>Can I see what a skill contains first?</summary><div>Yes. Each skill’s page links to its source, with the instructions your agent reads and every script it can run.</div></details>
+      <details class="q-acc"><summary>How do I update or remove one?</summary><div>Run <code>npx skills update</code> to get the latest version of the skills you installed. Run <code>npx skills remove music-forge</code> to take one out.</div></details>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    --ink: #17302f; --ink-2: #35504e;
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 40px; margin: 0 clamp(8px, 1.4vw, 20px);
+    padding: clamp(48px, 7vw, 88px) 16px clamp(88px, 9vw, 128px); border-radius: var(--q-r-2xl); overflow: hidden; text-align: center;
+    background: #dfe8e2 url('/samples/art-forge/hero-day.webp') center bottom / cover no-repeat;
+  }
+  :global([data-theme="dark"]) .hero { --ink: #f1f5f3; --ink-2: #c3d0cf; background-color: #14202c; background-image: url('/samples/art-forge/hero-night.webp'); }
+  .hero__text { display: flex; flex-direction: column; align-items: center; gap: 18px; max-width: 720px; }
+  .hero h1 { color: var(--ink); }
+  .hero .q-lead { max-width: 460px; color: var(--ink-2); }
+  .hero__panel { width: 100%; max-width: 580px; border-radius: var(--q-r-xl); box-shadow: 0 30px 70px -28px rgba(18, 44, 44, .45); }
+  .hero__credit { position: absolute; right: 20px; bottom: 16px; padding: 4px 10px; border-radius: 99px; background: #14252b; color: #e4ecea; font-size: 12px; text-decoration: none; }
+  .hero__credit:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  .block { padding-top: clamp(72px, 9vw, 120px); }
+  .block__head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 40px; }
+  .questions { display: grid; gap: 24px 48px; padding-bottom: clamp(72px, 9vw, 120px); }
+  .questions code { font: 400 .88em var(--q-font-mono); color: var(--q-text); }
+  @media (min-width: 900px) { .questions { grid-template-columns: 1fr 2fr; } }
+</style>
