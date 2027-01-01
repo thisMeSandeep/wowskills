@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}</title>
+<style>
+:root{--bg:#fff;--ink:#1c1c1a;--text:#3b3b38;--dim:#6b6b66;--line:#e3e3de;--panel:#f7f7f4;--mid:#77776f;--accent:#3f6b45;--soft:#e9f1e8;color-scheme:light}
+@media screen and (prefers-color-scheme:dark){:root{--bg:#161715;--ink:#f0f0ec;--text:#cfcfc8;--dim:#9c9c94;--line:#33342f;--panel:#1f201d;--mid:#94948b;--accent:#9cc7a0;--soft:#253328;color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:720px;margin:0 auto;padding:88px 24px 120px;overflow-wrap:break-word}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;color:var(--ink);line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:40px;margin:0 0 28px}
+h2{font-size:28px;margin:56px 0 14px}
+h3{font-size:21px;margin:36px 0 10px}
+p,ul,ol,dl{margin:0 0 18px}
+ul,ol{padding-left:26px}li{margin:0 0 8px;padding-left:2px}li::marker{color:var(--dim)}li>ul,li>ol{margin:8px 0 0}
+dt{color:var(--ink);font-weight:600}dd{margin:0 0 12px}
+strong,b{color:var(--ink);font-weight:600}
+a{color:var(--accent);text-underline-offset:3px}
+code{font:.87em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:var(--panel);padding:.15em .38em;border-radius:5px}
+pre{margin:24px 0;padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto;tab-size:2}
+pre code{display:block;padding:0;background:none;font-size:14px;line-height:1.65}
+mark{background:var(--soft);color:var(--ink);border-radius:3px;padding:.1em .15em}
+.scroll{overflow-x:auto;margin:24px 0}
+table{width:100%;border-collapse:collapse;font-size:15.5px;line-height:1.5}
+th,td{padding:11px 16px 11px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{color:var(--ink);font-weight:600}td:first-child{color:var(--ink)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.note{margin:24px 0;padding:14px 20px;background:var(--panel);border-radius:12px}.note>:last-child{margin-bottom:0}
+figure{margin:32px 0}
+figcaption{margin-top:12px;color:var(--dim);font-size:15px;line-height:1.5}
+figure svg,figure img{display:block;width:100%;height:auto}figure svg{overflow:visible}
+svg text{font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
+svg text.small{font-size:12.5px;fill:var(--dim)}svg text.strong{font-weight:600}
+svg .mid{text-anchor:middle}svg .end{text-anchor:end}
+svg .box{fill:var(--panel);stroke:var(--mid);stroke-width:1.2}
+svg .key{fill:var(--soft);stroke:var(--accent);stroke-width:1.5}
+svg .area{fill:none;stroke:var(--mid);stroke-width:1;stroke-dasharray:4 4}
+svg .line,svg .arrow{fill:none;stroke:var(--mid);stroke-width:1.5}
+svg .arrow{marker-end:url(#tip)}svg .dash{stroke-dasharray:5 4}
+svg .accent{stroke:var(--accent);stroke-width:2}svg .arrow.accent{marker-end:url(#tip-accent)}
+svg .dot{fill:var(--accent)}
+.defs{position:absolute;width:0;height:0}
+#save{position:fixed;top:20px;right:20px;font-family:inherit;font-size:14px;font-weight:500;line-height:1;height:36px;padding:0 15px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--text);cursor:pointer}
+#save:hover{background:var(--panel);color:var(--ink)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:1020px){#save{position:absolute}}
+@media(max-width:600px){body{font-size:16.5px}main{padding:80px 20px 80px}h1{font-size:32px}h2{font-size:25px;margin-top:44px}figure{overflow-x:auto}figure svg{min-width:560px}#save{height:44px}}
+/* Empty margin boxes stop Chrome and Edge from printing the date, title and address on every page. */
+@page{margin:18mm 17mm;@top-left{content:""}@top-center{content:""}@top-right{content:""}@bottom-left{content:""}@bottom-center{content:""}@bottom-right{content:""}}
+@media print{
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#save{display:none}
+body{font-size:11pt;line-height:1.6}main{max-width:none;padding:0}
+h1{font-size:25pt;margin-bottom:16pt}h2{font-size:17pt;margin:26pt 0 8pt}h3{font-size:13.5pt;margin:18pt 0 6pt}
+h1,h2,h3{break-after:avoid}p,li{orphans:3;widows:3}
+pre,figure,tr,.note{break-inside:avoid}thead{display:table-header-group}
+pre{white-space:pre-wrap;overflow:visible;padding:11pt 13pt}pre code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:9pt}
+.scroll,figure{overflow:visible}figure svg{min-width:0}figure svg,figure img{max-height:76mm}figure img{object-fit:contain;object-position:left}table{font-size:10pt}figcaption{font-size:9.5pt}
+}
+</style>
+</head>
+<body>
+<button id="save" type="button" onclick="print()">Save as PDF</button>
+<svg class="defs" aria-hidden="true"><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mid)"/></marker><marker id="tip-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></svg>
+<main id="lesson">
+{{lesson}}
+</main>
+</body>
+</html>

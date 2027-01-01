@@ -6,7 +6,7 @@ A collection of portable agent skills. Each folder under `skills/` is independen
 | --- | --- | --- |
 | [Music Forge](skills/music-forge/SKILL.md) | Original instrumental music, editable JSON scores and stereo WAVs | Node.js 18+ with no third-party modules |
 | [Art Forge](skills/art-forge/SKILL.md) | Procedural illustrations, posters, wallpapers and pixel art as editable JSON scenes and PNGs | Node.js 18+ with no third-party modules |
-| [Teach Me](skills/teach-me/SKILL.md) | A conversational Markdown lesson with diagrams in plain English | No extra tools required |
+| [Teach Me](skills/teach-me/SKILL.md) | A lesson in plain English on any topic, with diagrams where they help, as one HTML page you can save as PDF | Node.js 18+ with no third-party modules |
 | [Codebase Visualiser](skills/codebase-visualiser/SKILL.md) | An interactive map of a codebase in one HTML file, with source evidence for its relationships | Node.js 18+ with no third-party modules |
 | [Concept Visualiser](skills/concept-visualiser/SKILL.md) | Diagrams, sequence charts and step-by-step frames that explain a concept, as SVG, PNG or a clickable page | Node.js 18+ with no third-party modules. PNG needs an installed Chrome, Chromium or Edge |
 | [Background Designer](skills/background-designer/SKILL.md) | A background that suits the page, from plain colour to illustrated scenes, with text that stays readable | Node.js 18+ with no third-party modules |
@@ -54,9 +54,15 @@ The renderer offers 16 layer types: shapes, ridges with forests, reflecting lake
 
 ## Learn a topic
 
-Try `$teach-me how binary search works` or `$teach-me why a live score changes without refreshing the page. Save it to notes/live-scores.md`.
+Ask your agent to use Teach Me. For example, “Teach me how binary search works” or “Explain inflation quickly, in simple words.”
 
-Teach Me explains a topic from first principles in plain, conversational English. The agent chooses a structure that fits the topic and includes a diagram. If you leave out the path, it saves a Markdown file in your existing notes folder or the current directory. See the [sample lesson on average wait times](skills/teach-me/references/average-wait.md).
+The agent explains the topic in connected, everyday English, without idioms or filler. It works out from your request whether you want the basic idea, a proper understanding or full detail, and asks if it cannot tell. The deeper levels include practical steps for technical topics. You get one HTML file that works offline and has a Save as PDF button.
+
+To see a sample lesson, build a bundled example from the repository root and open the page in a browser.
+
+```sh
+node skills/teach-me/scripts/build.mjs skills/teach-me/assets/examples/server-sent-events.html server-sent-events.html
+```
 
 ## Map a codebase
 

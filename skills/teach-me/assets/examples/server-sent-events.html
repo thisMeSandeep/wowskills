@@ -1,0 +1,97 @@
+<h1>How Server-Sent Events Work</h1>
+<p>You must have seen a cricket score change on its own, or an AI chat show its answer word by word. You did not refresh the page, but new data kept arriving. Many people think this always needs WebSockets, but a simpler method is often enough. It is called <strong>Server-Sent Events (SSE)</strong>, and it uses the same HTTP that loads every web page.</p>
+<p>To understand SSE, we first need to see why a normal HTTP request cannot do this.</p>
+
+<h2>What happens in a normal request</h2>
+<p>When you open a page, the browser sends a request and the server sends back a response. The response has an end, and the browser knows where it is. Often the server states the size at the start with a header such as <code>Content-Length: 1256</code>, which means that the response is 1,256 bytes long. After those bytes arrive, the request is finished.</p>
+<p>Now suppose the score changes one second later. The server knows the new score, but it has no open response to write it to, and it cannot start a request to the browser. It has to wait until the browser asks again.</p>
+<p>One solution is to make the browser ask every few seconds. This is called <strong>polling</strong>. It works, but most of the requests come back with nothing new, and a change that happens just after a request is not seen until the next one.</p>
+
+<h2>What SSE changes</h2>
+<p>In SSE, the browser sends one normal request, but the server does not end the response. It keeps the response open and writes a new message to it whenever there is something to say. The browser reads each message as soon as it arrives, so it does not need to ask again.</p>
+<figure>
+<svg viewBox="0 0 680 300" role="img" aria-label="With polling the browser sends a request for every answer. With SSE it sends one request and receives many messages.">
+<text class="strong mid" x="150" y="20">Polling</text>
+<text class="strong mid" x="530" y="20">SSE</text>
+<rect class="box" x="0" y="36" width="90" height="34" rx="8"/><text class="mid" x="45" y="58">Browser</text>
+<rect class="box" x="210" y="36" width="90" height="34" rx="8"/><text class="mid" x="255" y="58">Server</text>
+<path class="line" d="M45 70V290M255 70V290"/>
+<path class="arrow" d="M45 104H253"/><text class="small mid" x="150" y="97">Anything new?</text>
+<path class="arrow dash" d="M255 134H47"/><text class="small mid" x="150" y="127">No</text>
+<path class="arrow" d="M45 174H253"/><text class="small mid" x="150" y="167">Anything new?</text>
+<path class="arrow dash" d="M255 204H47"/><text class="small mid" x="150" y="197">No</text>
+<path class="arrow" d="M45 244H253"/><text class="small mid" x="150" y="237">Anything new?</text>
+<path class="arrow dash" d="M255 274H47"/><text class="small mid" x="150" y="267">Yes, 142 runs</text>
+<rect class="box" x="380" y="36" width="90" height="34" rx="8"/><text class="mid" x="425" y="58">Browser</text>
+<rect class="box" x="590" y="36" width="90" height="34" rx="8"/><text class="mid" x="635" y="58">Server</text>
+<path class="line" d="M425 70V290M635 70V290"/>
+<path class="arrow" d="M425 104H633"/><text class="small mid" x="530" y="97">Send me the score</text>
+<path class="arrow accent" d="M635 164H427"/><text class="small mid" x="530" y="157">138 runs</text>
+<path class="arrow accent" d="M635 214H427"/><text class="small mid" x="530" y="207">142 runs</text>
+<path class="arrow accent" d="M635 264H427"/><text class="small mid" x="530" y="257">143 runs</text>
+</svg>
+<figcaption>Polling needs a new request for every answer. In SSE, one request receives many messages.</figcaption>
+</figure>
+<p>The server tells the browser about this with one header, <code>Content-Type: text/event-stream</code>. When the browser's SSE reader sees it, it does not wait for the response to finish. It treats the response as a list of messages that is still growing.</p>
+<p>Each message is plain text. It starts with <code>data:</code> and ends with an empty line, and that empty line is how the browser knows that one message is complete.</p>
+<pre><code>data: 138 runs
+
+data: 142 runs</code></pre>
+
+<h2>Try it yourself</h2>
+<p>This example sends the current time to the browser every second. It needs Node.js and no other package. Save it as <code>server.mjs</code>.</p>
+<pre><code>import { createServer } from 'node:http';
+
+const page = `&lt;h1 id="time"&gt;Waiting...&lt;/h1&gt;
+&lt;script&gt;
+  const source = new EventSource('/events');
+  source.onmessage = (event) =&gt; {
+    document.getElementById('time').textContent = event.data;
+  };
+&lt;/script&gt;`;
+
+createServer((req, res) =&gt; {
+  if (req.url !== '/events') {
+    res.writeHead(200, { 'Content-Type': 'text/html' });
+    return res.end(page);
+  }
+
+  res.writeHead(200, {
+    <mark>'Content-Type': 'text/event-stream'</mark>,
+    'Cache-Control': 'no-cache',
+  });
+
+  const timer = setInterval(() =&gt; {
+    res.write(`data: ${new Date().toLocaleTimeString()}\n\n`);
+  }, 1000);
+
+  res.on('close', () =&gt; clearInterval(timer));
+}).listen(3000);</code></pre>
+<p>Notice that the code calls <code>res.end()</code> for the page but never for <code>/events</code>. This is what keeps the response open. The last line inside the function stops the timer when the browser leaves, because otherwise the server would keep doing work for a reader who is gone.</p>
+<p>In the browser, <code>EventSource</code> is the built-in SSE reader. It opens the request, splits the text into messages and calls <code>onmessage</code> for each one.</p>
+<p>Run <code>node server.mjs</code>, open <code>http://localhost:3000</code>, and check these three things.</p>
+<ol>
+<li>Open the Network tab in the developer tools and reload the page. You will see one request to <code>/events</code> that never finishes, although the time on the page keeps changing.</li>
+<li>Run <code>curl -N http://localhost:3000/events</code> in a terminal. The same messages appear as plain text, which shows that SSE is an ordinary HTTP response.</li>
+<li>Stop the server, wait a moment and start it again. The time starts changing again without a reload, because <code>EventSource</code> reconnects when the connection is lost.</li>
+</ol>
+
+<h2>How it differs from WebSockets</h2>
+<p>A WebSocket also begins as an HTTP request, but then both sides agree to stop using normal requests and responses and switch to another protocol on the same connection. After that, the browser and the server can both send messages at any time. In SSE, only the server sends messages. If the browser has something to say, it makes a separate normal request.</p>
+<table>
+<thead><tr><th></th><th>SSE</th><th>WebSocket</th></tr></thead>
+<tbody>
+<tr><td>Who can send</td><td>Only the server</td><td>Both sides</td></tr>
+<tr><td>Protocol</td><td>Normal HTTP</td><td>A separate protocol after the first request</td></tr>
+<tr><td>Data</td><td>Text</td><td>Text and binary</td></tr>
+<tr><td>After a lost connection</td><td>The browser reconnects</td><td>You write the code to reconnect</td></tr>
+</tbody>
+</table>
+<p>So the choice depends on who needs to send data. Scores, notifications, logs and AI answers mostly move from the server to the browser, and SSE fits them well. A multiplayer game or a shared editor sends many small messages in both directions, so a WebSocket is a better choice there.</p>
+
+<h2>Where SSE can cause problems</h2>
+<p>Each SSE stream keeps a connection open. With HTTP/1.1, a browser allows about six connections to one site, and all tabs share them. If a user opens six tabs that each use SSE, the seventh tab will wait. HTTP/2 avoids this because it carries many streams over one connection.</p>
+<p>A proxy between the browser and the server can also collect the response before passing it on, as nginx does by default. The messages then arrive late and in groups. If SSE works on your computer but not after you deploy it, check this setting first.</p>
+
+<h2>What to remember</h2>
+<p>SSE is a normal HTTP response that the server keeps open so that it can keep sending messages. Use it when updates move mainly from the server to the browser, and choose WebSockets when both sides need to send messages often.</p>
