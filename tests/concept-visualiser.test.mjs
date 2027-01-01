@@ -27,7 +27,8 @@ test('bundled examples and the examples in the guide draw without warnings', () 
   const guide = [...readFileSync(join(skill, 'references/format.md'), 'utf8').matchAll(/```json\n([\s\S]*?)```/g)].map(m => JSON.parse(m[1]));
   for (const p of [...readdirSync(examples).map(read), ...guide]) {
     assert.deepEqual(check(p), { errors: [], warnings: [] }, p.title);
-    for (const theme of ['light', 'dark', 'page']) { const r = draw(p, theme); assert.deepEqual(r.notes, [], p.title); assert.doesNotMatch(r.svg, /NaN|undefined|Infinity/); wellFormed(r.svg); wellFormed(r.bare); r.pages?.forEach(wellFormed); }
+    for (const theme of ['light', 'dark', 'page']) { const r = draw(p, theme); assert.deepEqual(r.notes, [], p.title); assert.doesNotMatch(r.svg, /NaN|undefined|Infinity/); wellFormed(r.svg); }
+    wellFormed(page(p).match(/<svg id="v"[\s\S]*?<\/g><\/svg>(?=\n<header)/)[0]);
   }
 });
 
@@ -37,6 +38,7 @@ test('mistakes are reported with their place', () => {
   assert.match(check({ type: 'pie' }).errors[0], /type/);
   const many = Array.from({ length: 14 }, (_, i) => ({ id: `n${i}`, label: `N${i}` }));
   assert.match(check({ ...base, nodes: many }).warnings.join(), /14 nodes/);
+  assert.doesNotMatch(check({ ...base, nodes: many }, { canvas: true }).warnings.join(), /14 nodes/);
 });
 
 test('arrows avoid boxes and boxes do not overlap, including loops, groups and long links', () => {
@@ -64,4 +66,18 @@ test('the command writes files, refuses to overwrite and rejects bad input', t =
   assert.match(run(join(examples, 'ci-cd.json'), svg).stderr, /already exists/);
   writeFileSync(join(dir, 'bad.json'), JSON.stringify({ ...base, nodes: [] })); const bad = run(join(dir, 'bad.json'), join(dir, 'b.svg'));
   assert.equal(bad.status, 1); assert.ok(!existsSync(join(dir, 'b.svg')));
+});
+
+test('a board puts pictures on one canvas without overlap, and steps through each', () => {
+  const pictures = ['ci-cd.json', 'oauth-login.json', 'hash-map-resize.json', 'url-shortener.json'].map(read), p = { type: 'board', title: 'T', takeaway: 'K', pictures };
+  assert.deepEqual(check(p), { errors: [], warnings: [] });
+  const r = draw(p, 'page'); wellFormed(r.svg); assert.equal((r.body.match(/class="pic"/g)).length, 4);
+  assert.deepEqual(r.steps.filter(s => s.section).map(s => s.pic), [0, 1, 2, 3]); assert.ok(r.steps.length > 8);
+  assert.match(check({ ...p, pictures: [p, pictures[0]] }).errors[0], /pictures\[0\]: a board cannot hold/);
+  assert.match(check({ ...p, pictures: [{ ...pictures[0], nodes: [{ id: 'a' }] }] }).errors.join(), /pictures\[0\]: node "a"/);
+});
+
+test('the page script is valid and a large diagram is laid out in reasonable time', () => {
+  const nodes = Array.from({ length: 60 }, (_, i) => ({ id: `n${i}`, label: `N${i}` })), edges = nodes.slice(1).map((n, i) => ({ from: `n${i >> 1}`, to: n.id })), t = Date.now();
+  const html = page({ ...base, nodes, edges }); assert.ok(Date.now() - t < 20000); new Function(html.match(/<script>([\s\S]*)<\/script>/)[1]);
 });

@@ -9,7 +9,7 @@
 | A cycle ("the event loop") | A `diagram` whose last arrow returns to the start |
 | State ("an order's life") | A `diagram` with a node for each state and arrows named after what causes the change |
 | An algorithm | `frames` on one small example, with the same data throughout |
-| A system design | A `diagram` of the parts. Offer a `sequence` for its hardest request; do not mix both in one picture |
+| A system design | A `diagram` of the parts. For more depth, a `board` that adds a `sequence` for its hardest request |
 | An abstract idea ("eventual consistency") | `frames` or a `sequence` of one concrete case: two copies, one write, and what each reader sees |
 | Numbers and trends | None of these. Use a chart |
 
@@ -24,17 +24,17 @@
 
 ## Too big for one picture
 
-A request such as "visualise Kubernetes" has more than one idea. Choose the one a newcomer needs first, draw it well, and offer the next in one line. If the user asked for everything, make a small set: an overview, then one picture for each part that needs it, using the same names throughout.
+A request such as "visualise Kubernetes" has more than one idea. Choose the one a newcomer needs first, draw it well, and offer the next in one line. If the user asked for everything, or for depth, make a `board`: an overview first, then one picture for each part that needs it, using the same names throughout. The canvas has room for as many as the subject needs, but each must earn its place with its own takeaway.
 
 ## Fixing warnings
 
 | Warning | Fix |
 | --- | --- |
-| Too many nodes | Merge parts that act together. Three servers are one "Servers" node |
+| Too many nodes (images only) | Merge parts that act together. Three servers are one "Servers" node |
 | Too many arrows | Remove those that only say "is related to", and return arrows that say nothing new |
 | Arrows cross | Move a node into a group, list nodes in another order, or set `direction` |
 | No room for a label | Shorten it, or say it in `detail` |
-| Text will be small, or the picture is tall | Try the other `direction`, or put stages in groups so the flow wraps |
+| Text will be small, or the picture is tall | Try the other `direction`, put stages in groups so the flow wraps, or deliver the `.html` page |
 
 ## Being right
 

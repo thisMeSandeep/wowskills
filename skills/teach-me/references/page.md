@@ -1,6 +1,6 @@
 # The page
 
-Write a fragment that starts with one `<h1>`. The script adds the design, light and dark colours, print layout and the Save as PDF button. Do not write `<style>`, `<script>`, `style=""`, `<header>` or `<footer>`.
+Write a fragment that starts with one `<h1>`. The script adds the design, light and dark colours, print layout, a light and dark switch and the Save as PDF button. The page starts in the system setting and remembers the reader's choice. The design is quiet: surfaces are neutral, and blue appears only where you mark something as the part to notice. So use `key`, `accent`, `dot` and `<mark>` sparingly, because marking everything marks nothing. Do not write `<style>`, `<script>`, `style=""`, `<header>` or `<footer>`.
 
 ## Elements
 
@@ -12,8 +12,8 @@ Write a fragment that starts with one `<h1>`. The script adds the design, light 
 | Code in a sentence | `<code>` |
 | Code block | `<pre><code>`, with `<` written as `&lt;` and `&` as `&amp;`. Put `<mark>` around the part that carries the idea. Keep lines under 84 characters |
 | Table | `<table>` with `<thead>` and `<tbody>`. Add `class="num"` to cells with numbers |
-| A warning the reader needs | `<div class="note"><p>...</p></div>`, at most one or two in a lesson |
-| Picture | `<figure>` with an `<svg>` or `<img>`, then `<figcaption>`. Local image files are placed inside the page |
+| A warning the reader needs, shown on an amber tint | `<div class="note"><p>...</p></div>`, at most one or two in a lesson |
+| Picture | `<figure>` with an `<svg>` or `<img>`, then `<figcaption>`. The script puts the picture in a frame with the caption below it. Local image files are placed inside the page |
 | Mathematics | `<sup>`, `<sub>`, `<var>` and symbols such as × ÷ √ ∑ ≤, or MathML inside `<math>` |
 
 Close every tag you open.

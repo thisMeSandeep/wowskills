@@ -8,7 +8,7 @@ A collection of portable agent skills. Each folder under `skills/` is independen
 | [Art Forge](skills/art-forge/SKILL.md) | Procedural illustrations, posters, wallpapers and pixel art as editable JSON scenes and PNGs | Node.js 18+ with no third-party modules |
 | [Teach Me](skills/teach-me/SKILL.md) | A lesson in plain English on any topic, with diagrams where they help, as one HTML page you can save as PDF | Node.js 18+ with no third-party modules |
 | [Codebase Visualiser](skills/codebase-visualiser/SKILL.md) | An interactive map of a codebase in one HTML file, with source evidence for its relationships | Node.js 18+ with no third-party modules |
-| [Concept Visualiser](skills/concept-visualiser/SKILL.md) | Diagrams, sequence charts and step-by-step frames that explain a concept, as SVG, PNG or a clickable page | Node.js 18+ with no third-party modules. PNG needs an installed Chrome, Chromium or Edge |
+| [Concept Visualiser](skills/concept-visualiser/SKILL.md) | Diagrams, sequence charts and step-by-step frames that explain a concept, as SVG, PNG or a page with an endless canvas | Node.js 18+ with no third-party modules. PNG needs an installed Chrome, Chromium or Edge |
 | [Background Designer](skills/background-designer/SKILL.md) | A background that suits the page, from plain colour to illustrated scenes, with text that stays readable | Node.js 18+ with no third-party modules |
 
 ## Install
@@ -82,7 +82,7 @@ The [graph format](skills/codebase-visualiser/references/graph.md) describes the
 
 Ask your agent to use Concept Visualiser. For example, “Show me the flow of CI/CD” or “Visualise the system design of a URL shortener.”
 
-The agent decides what the picture should say and writes a short JSON description. The script places the parts, routes the arrows and warns about pictures that will be hard to read. Pictures with an order also come as a page with Back and Next. See the [picture format](skills/concept-visualiser/references/format.md), or draw a bundled example from the repository root.
+The agent decides what the picture should say and writes a short JSON description. The script places the parts, routes the arrows and warns about pictures that will be hard to read. The HTML page is an endless canvas you can pan and zoom, so a picture can be as large as the subject needs, and a board can hold several pictures. Pictures with an order get Back and Next, which move the view to each step. See the [picture format](skills/concept-visualiser/references/format.md), or draw a bundled example from the repository root.
 
 ```sh
 node skills/concept-visualiser/scripts/draw.mjs skills/concept-visualiser/assets/examples/ci-cd.json ci-cd.html

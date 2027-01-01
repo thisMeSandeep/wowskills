@@ -4,7 +4,7 @@ One JSON object. Unknown fields are errors. Every picture has:
 
 | Field | Use |
 | --- | --- |
-| `type` | `diagram`, `sequence` or `frames`. Required |
+| `type` | `diagram`, `sequence`, `frames` or `board`. Required |
 | `title` | The concept, under 50 characters. Required |
 | `takeaway` | The one thing to understand, under 130 characters. Required |
 | `note` | Small print: assumptions, variations, which version of a protocol |
@@ -36,7 +36,7 @@ One JSON object. Unknown fields are errors. Every picture has:
 - **nodes**: `id` and `label` (under 26 characters) are required. `detail` is one short line. `group` is a group id. `kind` sets the icon or shape: `step` (default, a plain card), `service`, `person`, `store`, `queue`, `external`, `decision`, `start`, `end`.
 - **edges**: `from` and `to`. `label` is two to four words. `dashed` is for optional, later or background work; let the label say which.
 - **groups**: `id`, `label` and optional `direction`. They nest one level. Order inside a group runs across the main direction, so stages read well: a `down` diagram has groups that run `right`.
-- **steps**: `title`, `text` and `focus`, a list of node ids. The page fades everything else. Arrows between focused nodes stay lit.
+- **steps**: `title`, `text` and `focus`, a list of node ids. The page fades everything else and, when the whole picture is too large to read, zooms to these nodes. Arrows between focused nodes stay lit.
 - **direction**: `right` or `down`. Leave it out and the script takes the one that reads larger.
 
 Nodes are placed by following the arrows, and ties keep the order you list them in. Arrows that loop back are fine.
@@ -68,4 +68,33 @@ Messages are numbered, and each becomes a step on the page.
 - **rows**: `cells`, with optional `label` and `index` (numbers under the cells).
 - **cells**: text, a number, `null` for empty, `{ "text", "tone" }`, or a list of these stacked in one cell.
 
-The image shows all frames side by side; the page plays them one at a time. `columns` sets how many sit in a row.
+The image and the page show all frames side by side. Next on the page plays them one at a time in the same place, so changes stand out. `columns` sets how many sit in a row.
+
+## board
+
+Several pictures on one canvas. Each is a complete `diagram`, `sequence` or `frames` object with its own `title`, `takeaway` and `note`.
+
+```json
+{
+  "type": "board",
+  "title": "How reads stay fast",
+  "takeaway": "Keep a copy nearby, and search less when you must search.",
+  "pictures": [
+    { "type": "diagram", "title": "A cache", "takeaway": "Most reads stop here.",
+      "nodes": [{ "id": "app", "label": "App" }, { "id": "cache", "label": "Cache", "tone": "accent" }],
+      "edges": [{ "from": "app", "to": "cache", "label": "look here first" }] },
+    { "type": "sequence", "title": "One read", "takeaway": "One question, one answer.",
+      "actors": [{ "id": "app", "label": "App" }, { "id": "cache", "label": "Cache" }],
+      "messages": [{ "from": "app", "to": "cache", "label": "get user:42" }, { "from": "cache", "to": "app", "label": "Ada", "reply": true }] }
+  ]
+}
+```
+
+- **pictures**: any number, in reading order. Ids only need to be unique within one picture. Boards do not nest.
+- **columns**: how many sit in a row. Leave it out and the script chooses.
+
+The page lists the pictures by title. Next visits each one, then its own steps.
+
+## The page
+
+The canvas has no edges. Drag or scroll to pan; pinch, or hold Ctrl or Cmd and scroll, to zoom. The keys `+`, `-`, `0` (show everything) and `1` (actual size) also work, and the left and right arrows move between steps. You do not need to explain this to the reader.

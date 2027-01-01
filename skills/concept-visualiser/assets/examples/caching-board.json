@@ -1,0 +1,55 @@
+{
+  "type": "board",
+  "title": "Caching, end to end",
+  "takeaway": "A cache trades freshness for speed: most reads get faster, and some may be briefly out of date.",
+  "pictures": [
+    {
+      "type": "diagram",
+      "title": "Where the cache sits",
+      "takeaway": "The app asks the cache first and the database only on a miss.",
+      "nodes": [
+        { "id": "app", "label": "App", "kind": "service" },
+        { "id": "cache", "label": "Cache", "detail": "Recent answers, in memory", "kind": "store", "tone": "accent" },
+        { "id": "db", "label": "Database", "detail": "The source of truth", "kind": "store" }
+      ],
+      "edges": [
+        { "from": "app", "to": "cache", "label": "look here first", "tone": "accent" },
+        { "from": "app", "to": "db", "label": "only on a miss", "dashed": true }
+      ],
+      "steps": [
+        { "title": "A hit stops here", "text": "The answer is in memory, so the database does no work.", "focus": ["app", "cache"] },
+        { "title": "A miss goes further", "text": "The app reads the database, then keeps a copy for next time.", "focus": ["app", "db"] }
+      ]
+    },
+    {
+      "type": "sequence",
+      "title": "A miss, then a hit",
+      "takeaway": "The first reader pays for everyone after them.",
+      "actors": [
+        { "id": "cache", "label": "Cache", "kind": "store" },
+        { "id": "app", "label": "App", "kind": "service" },
+        { "id": "db", "label": "Database", "kind": "store" }
+      ],
+      "messages": [
+        { "phase": "First read", "from": "app", "to": "cache", "label": "get user:42" },
+        { "phase": "First read", "from": "cache", "to": "app", "label": "nothing here", "reply": true, "tone": "bad" },
+        { "phase": "First read", "from": "app", "to": "db", "label": "read user 42" },
+        { "phase": "First read", "from": "db", "to": "app", "label": "Ada", "reply": true },
+        { "phase": "First read", "from": "app", "to": "cache", "label": "set user:42 = Ada", "detail": "Kept for 60 seconds" },
+        { "phase": "Later reads", "from": "app", "to": "cache", "label": "get user:42" },
+        { "phase": "Later reads", "from": "cache", "to": "app", "label": "Ada", "reply": true, "tone": "good" }
+      ]
+    },
+    {
+      "type": "frames",
+      "title": "Why a reader can see an old value",
+      "takeaway": "Until the copy expires, the cache keeps giving the old answer.",
+      "note": "Assumes a write changes only the database. Deleting the cached copy on each write shortens this gap.",
+      "frames": [
+        { "title": "Both agree", "text": "The copy was made a moment ago.", "rows": [{ "label": "Cache", "cells": ["Ada"] }, { "label": "Database", "cells": ["Ada"] }] },
+        { "title": "The name changes", "text": "The write reaches the database. Readers still get Ada from the cache.", "rows": [{ "label": "Cache", "cells": [{ "text": "Ada", "tone": "bad" }] }, { "label": "Database", "cells": [{ "text": "Grace", "tone": "accent" }] }] },
+        { "title": "The copy expires", "text": "The next read misses, and the new value is stored.", "rows": [{ "label": "Cache", "cells": [{ "text": "Grace", "tone": "good" }] }, { "label": "Database", "cells": ["Grace"] }] }
+      ]
+    }
+  ]
+}

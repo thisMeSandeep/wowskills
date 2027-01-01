@@ -26,9 +26,8 @@ function sheet(p, T, body, w, h, { stage = true } = {}) {
   const M = 40, P = stage ? 32 : 0, W = Math.max(w + P * 2, 760), t = wrap(p.title, W, 30, true), k = wrap(p.takeaway, W, 16), n = wrap(p.note, W, 13);
   const top = M + t.length * 36 + k.length * 24 + 24, tall = h + P * 2, H = Math.ceil(top + tall + (n.length ? n.length * 19 + 20 : 0) + M), full = Math.ceil(W + M * 2), name = `${p.title}. ${p.takeaway}`;
   return {
-    w: full, h: H,
+    w: full, h: H, body, bw: w, bh: h,
     svg: `${open(full, H, name)}<title>${esc(p.title)}</title><desc>${esc(p.takeaway)}</desc>${defs(T)}<rect width="${full}" height="${H}" fill="${T.bg}"/>${lines(t, M, M + 24, 36, 30, T.ink, { bold: true, track: -.8 })}${lines(k, M, M + 16 + t.length * 36, 24, 16, T.dim)}${stage ? `<rect x="${M}" y="${top}" width="${W}" height="${tall}" rx="20" fill="${T.stage}" stroke="${T.hair}"/>` : ''}<g transform="translate(${M + (W - w) / 2} ${top + P})">${body}</g>${lines(n, M, top + tall + 32, 19, 13, T.dim)}</svg>`,
-    bare: `${open(Math.ceil(w), Math.ceil(h), name)}${defs(T)}${body}</svg>`,
   };
 }
 
@@ -57,7 +56,7 @@ function diagram(p, T, room) {
   const sizes = new Map(p.nodes.map(n => [n.id, sizeOf(n)])), L = layout(p, sizes, room), notes = [];
   if (L.failed.length) notes.push(...L.failed.map(e => `no room to draw ${e.from} -> ${e.to}; simplify or change "direction"`));
   if (L.lost.length) notes.push(...L.lost.map(e => `the label "${e.label}" has no clear space; shorten it or change "direction"`));
-  if (L.cross > 1) notes.push(`${L.cross} arrows cross; reorder nodes, regroup, drop an arrow or change "direction"`);
+  if (L.cross > Math.max(1, (p.edges ?? []).length / 10)) notes.push(`${L.cross} arrows cross; reorder nodes, regroup, drop an arrow or change "direction"`);
   const tag = e => `data-e="${esc(e.from + '->' + e.to)}" data-a="${esc(e.from)}" data-b="${esc(e.to)}"`;
   const body = `<g transform="translate(${-L.area.x} ${-L.area.y})">` + L.frames.map(f => `<g class="g"><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="16" fill="${T.group}" stroke="${T.hair}"/>${text(f.label, f.x + 18, f.y + 25, 13, T.dim, { bold: true })}</g>`).join('')
     + [...L.paths].map(([e, l]) => `<path class="e" ${tag(e)} d="${rounded(l)}" fill="none" stroke="${T[e.tone ?? 'line']}" stroke-width="${e.tone && e.tone !== 'quiet' ? 2 : 1.5}"${e.dashed ? ' stroke-dasharray="5 5"' : ''} marker-end="url(#a-${e.tone ?? 'line'})"/>`).join('')
@@ -103,30 +102,95 @@ function frames(p, T) {
     return { o, h: y };
   };
   const cols = p.columns ?? Math.min(p.frames.length, Math.max(1, Math.min(3, Math.floor(1400 / PW)), p.frames.length === 4 && PW < 700 ? 2 : 0)) , even4 = !p.columns && p.frames.length === 4 ? Math.min(cols, 2) : cols;
-  const drawn = p.frames.map(rows);
+  const drawn = p.frames.map(rows), same = T === THEMES.page;   // on the page every tray is the same size, so stepping does not make parts jump
   // Each frame is a tray: the picture on an inset stage, its caption underneath.
   const caps = p.frames.map(f => ({ t: wrap(f.title, PW - 64, 15, true), b: wrap(f.text, PW - 36, 13.5) })); let y = 0, body = '';
+  const high = at => Math.max(...at.map(d => d.h)) + 40, deep = cs => Math.max(...cs.map(c => c.t.length * 21 + c.b.length * 19 + 34));
   for (let r = 0; r < drawn.length; r += even4) {
-    const at = drawn.slice(r, r + even4), sh = Math.max(...at.map(d => d.h)) + 40, ch = Math.max(...at.map((_, j) => { const c = caps[r + j]; return c.t.length * 21 + c.b.length * 19 + 34; })), h = sh + ch + 6;
-    at.forEach((d, j) => { const c = caps[r + j], ty = sh + 32; body += `<g transform="translate(${j * (PW + 16)} ${y})"><rect width="${PW}" height="${h}" rx="20" fill="${T.card}" stroke="${T.hair}"/><rect x="6" y="6" width="${PW - 12}" height="${sh}" rx="14" fill="${T.stage}" stroke="${T.hair}"/><g transform="translate(26 ${26 + (sh - 40 - d.h) / 2})">${d.o}</g><circle cx="28" cy="${ty - 5}" r="10" fill="${T.chip}"/>${text(r + j + 1, 28, ty - .8, 11.5, T.mid, { bold: true, anchor: 'middle' })}${lines(c.t, 46, ty, 21, 15, T.ink, { bold: true, track: -.1 })}${lines(c.b, 18, ty + c.t.length * 21 + 2, 19, 13.5, T.dim)}</g>`; });
+    const at = drawn.slice(r, r + even4), sh = high(same ? drawn : at), ch = deep(same ? caps : caps.slice(r, r + even4)), h = sh + ch + 6;
+    at.forEach((d, j) => { const c = caps[r + j], ty = sh + 32; body += `<g class="f" data-f="${r + j}" transform="translate(${j * (PW + 16)} ${y})"><rect width="${PW}" height="${h}" rx="20" fill="${T.card}" stroke="${T.hair}"/><rect x="6" y="6" width="${PW - 12}" height="${sh}" rx="14" fill="${T.stage}" stroke="${T.hair}"/><g transform="translate(26 ${26 + (sh - 40 - d.h) / 2})">${d.o}</g><circle cx="28" cy="${ty - 5}" r="10" fill="${T.chip}"/>${text(r + j + 1, 28, ty - .8, 11.5, T.mid, { bold: true, anchor: 'middle' })}${lines(c.t, 46, ty, 21, 15, T.ink, { bold: true, track: -.1 })}${lines(c.b, 18, ty + c.t.length * 21 + 2, 19, 13.5, T.dim)}</g>`; });
     y += h + 16;
   }
-  // The page plays one frame at a time on a canvas of constant size, so parts do not jump.
-  const tall = Math.max(...drawn.map(d => d.h)) + 2, w = PW - 50;
-  return { ...sheet(p, T, body, Math.min(even4, drawn.length) * (PW + 16) - 16, y - 16, { stage: false }), notes: [], steps: p.frames.map(f => ({ title: f.title, text: f.text })), pages: drawn.map((d, i) => `${open(w, tall, p.frames[i].title)}<g transform="translate(1 ${1 + (tall - 2 - d.h) / 2})">${d.o}</g></svg>`) };
+  return { ...sheet(p, T, body, Math.min(even4, drawn.length) * (PW + 16) - 16, y - 16, { stage: false }), notes: [], steps: p.frames.map((f, i) => ({ title: f.title, text: f.text, frame: i })) };
 }
 
+// Several pictures on one canvas, in reading order, in as many rows as suit a wide screen.
+function board(p, T, room) {
+  const parts = p.pictures.map(q => {
+    const r = PICTURES[q.type](q, T, room), W = Math.max(r.bw + 64, 520), t = wrap(q.title, W, 24, true), k = wrap(q.takeaway, W, 15), n = wrap(q.note, W, 13), top = t.length * 30 + k.length * 22 + 20, tall = r.bh + 64;
+    return { r, q, w: W, h: top + tall + (n.length ? n.length * 19 + 20 : 0), o: `${lines(t, 0, 22, 30, 24, T.ink, { bold: true, track: -.5 })}${lines(k, 0, t.length * 30 + 14, 22, 15, T.dim)}<rect y="${top}" width="${W}" height="${tall}" rx="20" fill="${T.stage}" stroke="${T.hair}"/><g transform="translate(${(W - r.bw) / 2} ${top + 32})">${r.body}</g>${lines(n, 0, top + tall + 28, 19, 13, T.dim)}` };
+  });
+  const GAP = 120, place = cols => {
+    let y = 0, w = 0; const at = [];
+    for (let i = 0; i < parts.length; i += cols) { const row = parts.slice(i, i + cols); let x = 0; for (const s of row) { at.push([x, y]); x += s.w + GAP; } w = Math.max(w, x - GAP); y += Math.max(...row.map(s => s.h)) + GAP; }
+    return { at, w, h: y - GAP };
+  };
+  const best = (p.columns ? [p.columns] : parts.map((_, i) => i + 1)).map(place).sort((a, b) => Math.max(a.w / 16, a.h / 9) - Math.max(b.w / 16, b.h / 9))[0];
+  const body = parts.map((s, i) => `<g class="pic" data-k="${i}" transform="translate(${best.at[i]})">${s.o}</g>`).join('');
+  return { ...sheet(p, T, body, best.w, best.h, { stage: false }), notes: parts.flatMap(s => s.r.notes.map(n => `"${s.q.title}": ${n}`)), steps: parts.flatMap((s, i) => [{ title: s.q.title, text: s.q.takeaway, pic: i, section: true }, ...s.r.steps.map(x => ({ ...x, pic: i }))]) };
+}
+
+const PICTURES = { diagram, sequence, frames, board };
 export function draw(p, theme = 'light') {
-  const r = { diagram, sequence, frames }[p.type](p, THEMES[theme], theme === 'page' ? [1160, 500] : undefined);   // a page is wider than it is tall
+  const r = PICTURES[p.type](p, THEMES[theme], theme === 'page' ? [1300, 640] : undefined);   // a page is wider than it is tall
+  if (theme === 'page') return r;   // the canvas pans and zooms, so size does not matter there
   // Smallest type is 12.5px; estimate its size when the picture is shown 1200px wide.
-  if (r.w > 1200 && 12.5 * 1200 / r.w < 9) r.notes.push(`the picture is ${r.w}px wide, so its text is small on a page; use fewer parts, group them, or change "direction"`);
-  if (r.h > r.w * 1.6) r.notes.push(`the picture is tall (${r.w} x ${r.h}); change "direction" or split it`);
+  const small = r.w > 1200 && 12.5 * 1200 / r.w < 9, fix = p.type === 'board' ? 'deliver the .html page, or one picture at a time with --picture=N' : 'use fewer parts, group them, change "direction", or deliver the .html page';
+  if (small) r.notes.push(`the image is ${r.w}px wide, so its text is small in a document; ${fix}`);
+  if (r.h > r.w * 1.6) r.notes.push(`the image is tall (${r.w} x ${r.h}); ${fix}`);
   return r;
 }
 
-// A standalone page. It follows the reader's light or dark setting unless `dark` is set, and has a switch.
-export function page(p, { dark = false } = {}) {
-  const r = draw(p, 'page'), js = v => JSON.stringify(v).replace(/</g, '\\u003c'), first = r.pages ? 0 : -1, width = Math.round(Number((r.pages?.[0] ?? r.bare).match(/ width="(\d+)"/)[1]) * (r.pages ? 1.7 : 1.25));
+// Runs in the page. The camera (x, y, s) maps the drawing to the window; nothing limits where it can go.
+const CAMERA = String.raw`
+const $=i=>document.getElementById(i),R=document.documentElement,V=$('v'),W=$('w'),pics=[...document.querySelectorAll('.pic')],still=matchMedia('(prefers-reduced-motion:reduce)'),low=-1;
+let x=0,y=0,s=1,i=low,raf=0,moved=false;
+const hold=V.getAttribute('viewBox');V.removeAttribute('viewBox');
+function put(){W.setAttribute('transform','translate('+x+' '+y+') scale('+s+')');let g=24*s;while(g<16)g*=2;while(g>40)g/=2;V.style.backgroundSize=g+'px '+g+'px';V.style.backgroundPosition=x+'px '+y+'px';$('z').textContent=Math.round(s*100)+'%'}
+function fly(to,cut){cancelAnimationFrame(raf);if(cut||still.matches){({x,y,s}=to);return put()}
+const a={x,y,s},t0=performance.now(),step=now=>{const t=Math.min(1,Math.max(0,now-t0)/420),e=1-Math.pow(1-t,3);s=a.s*Math.pow(to.s/a.s,e);const k=Math.abs(to.s-a.s)<1e-4?e:(s-a.s)/(to.s-a.s);x=a.x+(to.x-a.x)*k;y=a.y+(to.y-a.y)*k;put();if(t<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+function zoomed(px,py,k){const n=Math.min(8,Math.max(.02,s*k));return{s:n,x:px-(px-x)*n/s,y:py-(py-y)*n/s}}
+function free(){cancelAnimationFrame(raf);moved=true}
+function box(els){let a=1/0,b=1/0,c=-1/0,d=-1/0;for(const e of els){const r=e.getBoundingClientRect();a=Math.min(a,r.left);b=Math.min(b,r.top);c=Math.max(c,r.right);d=Math.max(d,r.bottom)}return{x:(a-x)/s,y:(b-y)/s,w:(c-a)/s,h:(d-b)/s}}
+// Fit a box in the space the panels leave: under the title, or beside it, whichever is larger.
+function aim(b,max){const P=28,h=$('head').getBoundingClientRect(),end=$('dock').getBoundingClientRect().top-P,right=innerWidth-P,top=$('tools').getBoundingClientRect(),clear=top.top<innerHeight/2?top.bottom+P:P;
+return[[P,Math.max(h.bottom+P,clear)],[h.right+P,clear]].map(([l,t])=>{const w=Math.max(80,right-l),H=Math.max(80,end-t),k=Math.min(max,w/b.w,H/b.h);return{s:k,x:l+(w-b.w*k)/2-b.x*k,y:t+(H-b.h*k)/2-b.y*k}}).sort((p,q)=>q.s-p.s)[0]}
+function target(){const q=S[i];if(!q)return aim(ALL,1.25);const p=pics[q.pic],lit=c=>box(p.querySelectorAll(c));
+if(q.frame!==undefined)return aim(lit('.f:not(.off)'),1.7);const whole=aim(pics.length>1?box([p]):ALL,1.25);if(q.section||whole.s>=.8)return whole;
+const near=aim(lit('.n:not(.off),.e:not(.off),.m:not(.off)'),1);return near.s>=.8||q.message===undefined?near:aim(lit('.m:not(.off)'),1)}
+function say(q){$('t').textContent=q?q.title:'The whole picture';$('x').textContent=q?q.text||'':'Press Next to walk through it step by step.'}
+function go(n){const was=S[i];i=Math.max(low,Math.min(S.length-1,n));const q=S[i];
+if(S.length){say(q);$('c').textContent=q?(i+1)+' of '+S.length:S.length+' steps';$('b').disabled=i===low;$('f').disabled=i===S.length-1;[...$('d').children].forEach((e,j)=>e.classList.toggle('on',j<=i))}
+pics.forEach((p,k)=>{const mine=q&&q.pic===k;p.classList.toggle('off',!!q&&!mine);p.querySelectorAll('.n,.e,.m,.f').forEach(e=>{const d=e.dataset,F=mine&&q.focus;e.classList.toggle('off',!!mine&&!q.section&&(d.f!==undefined?+d.f!==q.frame:d.m!==undefined?+d.m!==q.message:F?(d.n!==undefined?!F.includes(d.n):!(F.includes(d.a)&&F.includes(d.b))):false))})});
+document.querySelectorAll('[data-go]').forEach(e=>{if(q&&+e.dataset.go===q.pic)e.setAttribute('aria-current','true');else e.removeAttribute('aria-current')});
+// Frames are equal in size, so cutting from one to the next changes the cells in place.
+moved=false;fly(target(),!!(was&&q&&was!==q&&was.frame!==undefined&&q.frame!==undefined&&was.pic===q.pic))}
+// Keep the step panel as tall as its longest text, so the picture does not shift between steps.
+function size(){if(!S.length)return;const e=$('s');e.style.minHeight='';let h=0;for(const q of[null,...S]){say(q);h=Math.max(h,e.offsetHeight)}e.style.minHeight=h+'px';say(S[i])}
+function nudge(k){const to=zoomed(innerWidth/2,innerHeight/2,k);moved=true;fly(to)}
+V.addEventListener('wheel',e=>{e.preventDefault();free();const u=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;
+if(e.ctrlKey||e.metaKey)({x,y,s}=zoomed(e.clientX,e.clientY,Math.exp(-Math.max(-25,Math.min(25,e.deltaY*u))*.01)));else{const side=e.shiftKey&&!e.deltaX;x-=(side?e.deltaY:e.deltaX)*u;y-=side?0:e.deltaY*u}put()},{passive:false});
+const pts=new Map,grip=()=>{const a=[...pts.values()],n=a.length;return{x:a.reduce((t,p)=>t+p[0],0)/n,y:a.reduce((t,p)=>t+p[1],0)/n,d:n>1?Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1:1}};
+V.addEventListener('pointerdown',e=>{if(e.button>1)return;if(e.button===1)e.preventDefault();V.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);cancelAnimationFrame(raf);V.classList.add('drag')});
+V.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const a=grip();pts.set(e.pointerId,[e.clientX,e.clientY]);const b=grip();free();({x,y,s}=zoomed(a.x,a.y,b.d/a.d));x+=b.x-a.x;y+=b.y-a.y;put()});
+for(const n of['pointerup','pointercancel'])V.addEventListener(n,e=>{pts.delete(e.pointerId);if(!pts.size)V.classList.remove('drag')});
+V.addEventListener('dblclick',e=>{const to=zoomed(e.clientX,e.clientY,e.shiftKey?1/1.8:1.8);moved=true;fly(to)});
+let pinch=1;V.addEventListener('gesturestart',e=>{e.preventDefault();pinch=1});V.addEventListener('gesturechange',e=>{e.preventDefault();if(pts.size)return;free();({x,y,s}=zoomed(e.clientX,e.clientY,e.scale/pinch));pinch=e.scale;put()});
+$('out').onclick=()=>nudge(1/1.3);$('in').onclick=()=>nudge(1.3);$('z').onclick=()=>nudge(1/s);$('fit').onclick=()=>{moved=true;fly(aim(ALL,1.25))};
+$('h').onclick=()=>{const d=R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;R.dataset.theme=d?'light':'dark'};
+document.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>go(S.findIndex(q=>q.section&&q.pic===+e.dataset.go)));
+if(S.length){$('b').onclick=()=>go(i-1);$('f').onclick=()=>go(i+1)}
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key,pan={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[k];
+if(pan&&pan[0]&&S.length&&!e.shiftKey)go(i-pan[0]);else if(pan){free();x+=pan[0]*80;y+=pan[1]*80;put()}else if(k==='+'||k==='=')nudge(1.3);else if(k==='-'||k==='_')nudge(1/1.3);else if(k==='0')$('fit').click();else if(k==='1')nudge(1/s);else return;e.preventDefault()});
+addEventListener('resize',()=>{size();if(!moved)fly(target(),true)});
+addEventListener('beforeprint',()=>{V.setAttribute('viewBox',hold);W.removeAttribute('transform')});addEventListener('afterprint',()=>{V.removeAttribute('viewBox');put()});
+size();fly(aim(ALL,1.25),true);go((parseInt(location.hash.slice(1),10)||0)-1);`;
+
+// A standalone page: an endless canvas to pan and zoom. It follows the reader's light or dark setting unless `dark` is set.
+export function page(p, { dark = false, drawn = draw(p, 'page') } = {}) {
+  const r = drawn, js = v => JSON.stringify(v).replace(/</g, '\\u003c'), isBoard = p.type === 'board', steps = r.steps.map(s => ({ pic: 0, ...s }));
+  const nw = Math.max(r.bw, 560), note = wrap(p.note, nw, 13), w = Math.ceil(note.length ? nw : r.bw), h = Math.ceil(r.bh + (note.length ? note.length * 19 + 32 : 0));
+  const world = (isBoard ? r.body : `<g class="pic" data-k="0"><g transform="translate(${(w - r.bw) / 2} 0)">${r.body}</g></g>`) + lines(note, 0, r.bh + 40, 19, 13, 'var(--dim)');
   return `<!doctype html>
 <html lang="en"${dark ? ' data-theme="dark"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(p.title)}</title>
 <style>
@@ -134,36 +198,36 @@ export function page(p, { dark = false } = {}) {
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){${vars(THEMES.dark)};color-scheme:dark}}
 :root[data-theme=dark]{${vars(THEMES.dark)};color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;height:100dvh;min-height:560px;display:flex;flex-direction:column;gap:20px;padding:28px 32px 20px;background:var(--bg);color:var(--ink);font:15px/1.5 ${FONT};-webkit-font-smoothing:antialiased}
-header{display:flex;gap:24px;align-items:flex-start;justify-content:space-between}
-h1{font-size:30px;font-weight:500;line-height:1.15;letter-spacing:-.03em;margin:0 0 6px;text-wrap:balance}
+body{margin:0;height:100dvh;overflow:hidden;background:var(--stage);color:var(--ink);font:14px/1.5 ${FONT};-webkit-font-smoothing:antialiased}
+#v{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--stage) radial-gradient(circle at 1px 1px,var(--hair2) 1px,transparent 1.2px) 0 0/24px 24px}
+#v.drag{cursor:grabbing}#v:focus-visible{outline-offset:-3px}
+.n,.e,.m,.pic{transition:opacity .24s cubic-bezier(.2,0,0,1)}.off{opacity:.25}
+#head,#tools,footer{background:var(--bg);border:1px solid var(--hair);border-radius:16px}
+#head{position:fixed;top:16px;left:16px;width:max-content;max-width:min(400px,calc(100vw - 280px));padding:14px 18px}
+h1{font-size:20px;font-weight:500;line-height:1.25;letter-spacing:-.02em;margin:0 0 4px;text-wrap:balance}
 p{margin:0;color:var(--dim);text-wrap:pretty}
-main{flex:1;min-height:0;display:flex;padding:28px;background:var(--stage);border:1px solid var(--hair);border-radius:20px;overflow:auto}
-main svg{display:block;width:100%;height:100%;max-width:${width}px;margin:auto;min-height:${r.pages ? 0 : Math.round(Number(r.bare.match(/ height="(\d+)"/)[1]) * .85)}px;flex-shrink:0}
-.n,.e,.m{transition:opacity .24s cubic-bezier(.2,0,0,1)}.off{opacity:.25}
-footer{display:flex;gap:20px;align-items:center;min-height:64px}
+nav{display:flex;flex-direction:column;gap:2px;margin:10px -10px -6px;max-height:40vh;overflow:auto}
+nav button{flex:none;height:auto;min-height:32px;padding:6px 10px;border-radius:8px;background:none;text-align:left;line-height:1.35;font-weight:400;color:var(--mid)}nav button[aria-current]{background:var(--group);color:var(--ink);font-weight:500}
+#tools{position:fixed;top:16px;right:16px;display:flex;gap:2px;padding:4px}
+#tools button{min-width:36px;padding:0 8px;border-radius:12px;background:none;display:grid;place-items:center}#z{width:56px;font-variant-numeric:tabular-nums}
+#tools svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#dock{position:fixed;left:16px;right:16px;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}#dock>*{pointer-events:auto}
+footer{display:flex;gap:16px;align-items:center;width:min(900px,100%);padding:12px 12px 12px 18px}
 #s{flex:1;min-width:0}#t{font-weight:500;letter-spacing:-.01em}#c{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
-#d{display:flex;gap:4px}#d i{width:20px;height:4px;border-radius:9px;background:var(--chip);transition:background .16s}#d i.on{background:var(--ink)}
-button{font:500 14px/1 ${FONT};height:36px;padding:0 16px;border:0;border-radius:999px;cursor:pointer;color:var(--ink);background:var(--group);transition:background .16s,transform .16s,opacity .16s}
-button:hover:not(:disabled){background:var(--chip)}button:active:not(:disabled){transform:scale(.98)}button:disabled{opacity:.45;cursor:default}
+#d{display:flex;gap:4px}#d i{width:14px;height:4px;border-radius:9px;background:var(--chip);transition:background .16s}#d i.on{background:var(--ink)}
+button{font:500 14px/1 ${FONT};height:36px;padding:0 16px;border:0;border-radius:999px;cursor:pointer;color:var(--ink);background:var(--group);transition:background .16s,opacity .16s}
+button:hover:not(:disabled),#tools button:hover,nav button:hover{background:var(--chip)}button:disabled{opacity:.45;cursor:default}
 #f{color:var(--bg);background:var(--ink)}#f:hover:not(:disabled){background:var(--mid)}
-#h{flex:none;width:36px;padding:0;display:grid;place-items:center}#h svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.note{font-size:13px}
-@media(pointer:coarse){button{height:44px}#h{width:44px}}
-@media(max-width:760px){body{height:auto;min-height:100dvh;padding:20px 16px}h1{font-size:24px}main{padding:16px;flex:none}main svg{height:auto;min-height:0;flex:none;min-width:${r.pages ? 0 : 680}px}footer{flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding:12px 0;gap:10px}#s{flex-basis:100%;order:-1;min-height:68px}#d{flex:1}}
+@media(pointer:coarse){button{height:44px}#tools button{min-width:44px}}
+@media(max-width:760px){#head{left:12px;top:12px;max-width:calc(100vw - 24px);padding:12px 14px}h1{font-size:17px}#head p{font-size:13px}nav{flex-direction:row}#dock{left:12px;right:12px;bottom:12px;align-items:flex-end}#tools{position:static}footer{flex-wrap:wrap;padding:12px 14px;gap:10px}#s{flex-basis:100%}#c{margin-right:auto}#d{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media print{footer,#h{display:none}}
+@media print{#dock,#tools,nav{display:none!important}body{height:auto;overflow:visible;background:none;display:flex;flex-direction:column}#head{order:-1}#head{position:static;border:0;max-width:none}#v{position:static;height:auto;max-height:80vh;background:none}}
 </style></head>
-<body><header><div><h1>${esc(p.title)}</h1><p>${esc(p.takeaway)}</p></div><button id="h" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.500 9.500A5.800 5.800 0 016.500 2.500a5.800 5.800 0 107 7z"/></svg></button></header>
-<main id="v" tabindex="0" aria-label="Picture">${r.pages ? r.pages[0] : r.bare}</main>
-${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-${r.steps.length ? `<footer><div id="s" aria-live="polite"><div id="t"></div><p id="x"></p></div><div id="d" aria-hidden="true">${r.steps.map(() => '<i></i>').join('')}</div><span id="c"></span><button id="b">Back</button><button id="f">Next</button></footer>` : ''}
-<script>const $=i=>document.getElementById(i),R=document.documentElement;$('h').onclick=()=>{const d=R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;R.dataset.theme=d?'light':'dark'};
-${r.steps.length ? `const S=${js(r.steps)},P=${js(r.pages ?? null)},low=${first};let i=low;
-function go(n){i=Math.max(low,Math.min(S.length-1,n));const s=S[i];$('t').textContent=s?s.title:'The whole picture';$('x').textContent=s?s.text||'':'Press Next to walk through it step by step.';$('c').textContent=s?(i+1)+' of '+S.length:S.length+' steps';$('b').disabled=i===low;$('f').disabled=i===S.length-1;
-[...$('d').children].forEach((e,j)=>e.classList.toggle('on',j<=i));
-if(P)$('v').innerHTML=P[i];else{const F=s&&s.focus;document.querySelectorAll('.n,.e,.m').forEach(e=>{const d=e.dataset;e.classList.toggle('off',!!s&&(d.m!==undefined?+d.m!==s.message:F?(d.n!==undefined?!F.includes(d.n):!(F.includes(d.a)&&F.includes(d.b))):false))});const l=s&&[...document.querySelectorAll('.n:not(.off),.m:not(.off)')];if(l&&l.length)l[l.length-1].scrollIntoView({block:'center',inline:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
-$('b').onclick=()=>go(i-1);$('f').onclick=()=>go(i+1);addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});go(low);` : ''}</script></body></html>
+<body><svg id="v" xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 ${w + 40} ${h + 40}" tabindex="0" font-family="${esc(FONT)}" style="font-variant-numeric:tabular-nums" role="img" aria-label="${esc(`${p.title}. ${p.takeaway}`)}">${defs(THEMES.page)}<g id="w">${world}</g></svg>
+<header id="head"><h1>${esc(p.title)}</h1><p>${esc(p.takeaway)}</p>${isBoard ? `<nav aria-label="Pictures">${p.pictures.map((q, k) => `<button data-go="${k}">${esc(q.title)}</button>`).join('')}</nav>` : ''}</header>
+<div id="dock"><div id="tools" role="group" aria-label="View"><button id="out" aria-label="Zoom out" title="Zoom out (-)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button><button id="z" title="Actual size (1)">100%</button><button id="in" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button><button id="fit" title="Show everything (0)">Fit</button><button id="h" aria-label="Switch between light and dark" title="Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.500 9.500A5.800 5.800 0 016.500 2.500a5.800 5.800 0 107 7z"/></svg></button></div>
+${steps.length ? `<footer><div id="s" aria-live="polite"><div id="t"></div><p id="x"></p></div><div id="d" aria-hidden="true">${steps.length > 12 ? '' : steps.map(() => '<i></i>').join('')}</div><span id="c"></span><button id="b">Back</button><button id="f">Next</button></footer>` : ''}</div>
+<script>const S=${js(steps)},ALL={x:0,y:0,w:${w},h:${h}};${CAMERA}</script></body></html>
 `;
 }

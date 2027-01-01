@@ -4,66 +4,92 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{title}}</title>
+<script>
+// Before the first paint: the reader's own choice, or else the system setting. Paper is always light.
+(() => {
+  const root = document.documentElement, system = matchMedia('(prefers-color-scheme:dark)');
+  let saved; try { saved = localStorage.getItem('lesson-theme'); } catch {}
+  const show = () => { root.dataset.theme = saved || (system.matches ? 'dark' : 'light'); };
+  show(); system.addEventListener('change', show);
+  window.switchTheme = () => { saved = root.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('lesson-theme', saved); } catch {} show(); };
+})();
+</script>
 <style>
-:root{--bg:#fff;--ink:#1c1c1a;--text:#3b3b38;--dim:#6b6b66;--line:#e3e3de;--panel:#f7f7f4;--mid:#77776f;--accent:#3f6b45;--soft:#e9f1e8;color-scheme:light}
-@media screen and (prefers-color-scheme:dark){:root{--bg:#161715;--ink:#f0f0ec;--text:#cfcfc8;--dim:#9c9c94;--line:#33342f;--panel:#1f201d;--mid:#94948b;--accent:#9cc7a0;--soft:#253328;color-scheme:dark}}
+/* Quiet UI: neutral surfaces, hairlines instead of shadows, one sans family. Colour only marks what matters. */
+:root{--bg:#fff;--surface:#fff;--sunken:#f7f7f8;--shape:#fff;--fill:#f2f2f4;--line:rgba(18,18,24,.08);--line-2:rgba(18,18,24,.14);--edge:rgba(18,18,24,.26);--ink:#18181b;--text:#3f3f46;--dim:#66666f;--mid:#77777f;--accent:#2563eb;--soft:#e7eefd;--warn:#fef1dd;--font:"Inter","Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"Geist Mono","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ease:160ms cubic-bezier(.2,0,0,1);color-scheme:light}
+@media screen{:root[data-theme=dark]{--bg:#0a0a0b;--surface:#121214;--sunken:#0e0e10;--shape:#1a1a1d;--fill:#1e1e22;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.14);--edge:rgba(255,255,255,.28);--ink:#f4f4f5;--text:#d4d4d8;--dim:#a1a1aa;--mid:#8b8b94;--accent:#5b95f8;--soft:#16223f;--warn:#322613;color-scheme:dark}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:720px;margin:0 auto;padding:88px 24px 120px;overflow-wrap:break-word}
-h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;color:var(--ink);line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
-h1{font-size:40px;margin:0 0 28px}
-h2{font-size:28px;margin:56px 0 14px}
-h3{font-size:21px;margin:36px 0 10px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 var(--font);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+main{max-width:720px;margin:0 auto;padding:96px 24px 128px;overflow-wrap:break-word}
+h1,h2,h3{font-weight:500;color:var(--ink);text-wrap:balance}
+h1{font-size:42px;line-height:1.1;letter-spacing:-.032em;margin:0 0 28px}
+h2{font-size:25px;line-height:1.25;letter-spacing:-.022em;margin:60px 0 14px}
+h3{font-size:18px;line-height:1.4;letter-spacing:-.011em;margin:34px 0 8px}
 p,ul,ol,dl{margin:0 0 18px}
-ul,ol{padding-left:26px}li{margin:0 0 8px;padding-left:2px}li::marker{color:var(--dim)}li>ul,li>ol{margin:8px 0 0}
-dt{color:var(--ink);font-weight:600}dd{margin:0 0 12px}
+ul,ol{padding-left:24px}li{margin:0 0 8px;padding-left:2px}li::marker{color:var(--dim);font-variant-numeric:tabular-nums}li>ul,li>ol{margin:8px 0 0}
+dt{color:var(--ink);font-weight:500}dd{margin:0 0 12px}
+/* 600 rather than 500: Segoe UI has no 500, so a term would look like the text around it. */
 strong,b{color:var(--ink);font-weight:600}
-a{color:var(--accent);text-underline-offset:3px}
-code{font:.87em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);background:var(--panel);padding:.15em .38em;border-radius:5px}
-pre{margin:24px 0;padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto;tab-size:2}
-pre code{display:block;padding:0;background:none;font-size:14px;line-height:1.65}
-mark{background:var(--soft);color:var(--ink);border-radius:3px;padding:.1em .15em}
-.scroll{overflow-x:auto;margin:24px 0}
-table{width:100%;border-collapse:collapse;font-size:15.5px;line-height:1.5}
-th,td{padding:11px 16px 11px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
-th{color:var(--ink);font-weight:600}td:first-child{color:var(--ink)}
+a{color:var(--ink);font-weight:500;text-decoration-color:var(--edge);text-underline-offset:3px;transition:text-decoration-color var(--ease)}a:hover{text-decoration-color:currentColor}
+/* No ligatures: a learner must see the characters to type, such as !== and =>. */
+code{font:.86em/1.5 var(--mono);font-variant-ligatures:none;color:var(--ink);background:var(--fill);padding:.15em .4em;border-radius:5px}
+pre{margin:24px 0;padding:16px 18px;background:var(--sunken);border:1px solid var(--line);border-radius:12px;overflow-x:auto;tab-size:2}
+pre code{display:block;padding:0;background:none;color:var(--text);font-size:13.5px;line-height:1.7}
+mark{background:var(--soft);color:var(--ink);border-radius:4px;padding:.1em .2em}
+.scroll{overflow-x:auto;margin:24px 0;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.5}
+th,td{padding:11px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+tbody tr:last-child>*{border-bottom:0}
+th{color:var(--dim);font-size:13px;font-weight:500}tbody th,td:first-child{color:var(--ink)}tbody th{font-size:inherit}
 .num{text-align:right;font-variant-numeric:tabular-nums}
-.note{margin:24px 0;padding:14px 20px;background:var(--panel);border-radius:12px}.note>:last-child{margin-bottom:0}
-figure{margin:32px 0}
-figcaption{margin-top:12px;color:var(--dim);font-size:15px;line-height:1.5}
+.note{margin:24px 0;padding:14px 18px;background:var(--warn);border-radius:12px;font-size:15px;line-height:1.6}.note>:last-child{margin-bottom:0}
+/* A picture is a frame: an inset stage with the caption under it. Inner radius = 20 - 6. */
+figure{margin:32px 0;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:20px}
+.stage{padding:24px 18px;background:var(--sunken);border:1px solid var(--line);border-radius:14px;overflow-x:auto}.stage+.stage{margin-top:6px}
+figcaption{padding:12px 14px 8px;color:var(--dim);font-size:14px;line-height:1.5}
 figure svg,figure img{display:block;width:100%;height:auto}figure svg{overflow:visible}
-svg text{font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
+svg text{font:14px var(--font);fill:var(--ink)}
 svg text.small{font-size:12.5px;fill:var(--dim)}svg text.strong{font-weight:600}
 svg .mid{text-anchor:middle}svg .end{text-anchor:end}
-svg .box{fill:var(--panel);stroke:var(--mid);stroke-width:1.2}
+svg .box{fill:var(--shape);stroke:var(--edge);stroke-width:1}
 svg .key{fill:var(--soft);stroke:var(--accent);stroke-width:1.5}
 svg .area{fill:none;stroke:var(--mid);stroke-width:1;stroke-dasharray:4 4}
-svg .line,svg .arrow{fill:none;stroke:var(--mid);stroke-width:1.5}
+svg .line,svg .arrow{fill:none;stroke:var(--mid);stroke-width:1.25}
 svg .arrow{marker-end:url(#tip)}svg .dash{stroke-dasharray:5 4}
 svg .accent{stroke:var(--accent);stroke-width:2}svg .arrow.accent{marker-end:url(#tip-accent)}
 svg .dot{fill:var(--accent)}
 .defs{position:absolute;width:0;height:0}
-#save{position:fixed;top:20px;right:20px;font-family:inherit;font-size:14px;font-weight:500;line-height:1;height:36px;padding:0 15px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--text);cursor:pointer}
-#save:hover{background:var(--panel);color:var(--ink)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media(max-width:1020px){#save{position:absolute}}
-@media(max-width:600px){body{font-size:16.5px}main{padding:80px 20px 80px}h1{font-size:32px}h2{font-size:25px;margin-top:44px}figure{overflow-x:auto}figure svg{min-width:560px}#save{height:44px}}
+#tools{position:fixed;top:20px;right:20px;display:flex;gap:8px}
+#tools button{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink);font:500 14px/1 var(--font);letter-spacing:-.006em;cursor:pointer;transition:background-color var(--ease),transform var(--ease)}
+#tools #theme{width:36px;padding:0}:root:not([data-theme=dark]) .sun,[data-theme=dark] .moon{display:none}
+#tools svg{width:16px;height:16px;fill:none;stroke:var(--dim);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#tools button:hover{background:var(--fill)}#tools button:active{transform:scale(.98)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* On wide screens the frame reaches past the text, so a 680-unit picture keeps its labels at full size. */
+@media screen and (min-width:800px){figure{margin-inline:-28px}}
+@media(max-width:1060px){#tools{position:absolute}}
+@media(pointer:coarse){#tools button{height:44px}#tools #theme{width:44px}}
+@media(max-width:600px){main{padding:88px 20px 80px}h1{font-size:32px}h2{font-size:22px;margin-top:48px}.stage{padding:18px 14px}.stage svg{min-width:560px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Empty margin boxes stop Chrome and Edge from printing the date, title and address on every page. */
 @page{margin:18mm 17mm;@top-left{content:""}@top-center{content:""}@top-right{content:""}@bottom-left{content:""}@bottom-center{content:""}@bottom-right{content:""}}
 @media print{
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-#save{display:none}
+#tools{display:none}
 body{font-size:11pt;line-height:1.6}main{max-width:none;padding:0}
 h1{font-size:25pt;margin-bottom:16pt}h2{font-size:17pt;margin:26pt 0 8pt}h3{font-size:13.5pt;margin:18pt 0 6pt}
 h1,h2,h3{break-after:avoid}p,li{orphans:3;widows:3}
 pre,figure,tr,.note{break-inside:avoid}thead{display:table-header-group}
 pre{white-space:pre-wrap;overflow:visible;padding:11pt 13pt}pre code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:9pt}
-.scroll,figure{overflow:visible}figure svg{min-width:0}figure svg,figure img{max-height:76mm}figure img{object-fit:contain;object-position:left}table{font-size:10pt}figcaption{font-size:9.5pt}
+.scroll,.stage{overflow:visible}.stage{padding:12pt}.stage svg{min-width:0}figure svg,figure img{max-height:76mm}figure img{object-fit:contain;object-position:left}table{font-size:10pt}figcaption{font-size:9.5pt}
 }
 </style>
 </head>
 <body>
-<button id="save" type="button" onclick="print()">Save as PDF</button>
+<div id="tools">
+<button id="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark" onclick="switchTheme()"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+<button id="save" type="button" onclick="print()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg>Save as PDF</button>
+</div>
 <svg class="defs" aria-hidden="true"><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mid)"/></marker><marker id="tip-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></svg>
 <main id="lesson">
 {{lesson}}

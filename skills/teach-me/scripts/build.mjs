@@ -22,6 +22,7 @@ export const lessonOf = s => (s.match(/<main id="lesson">\n?([\s\S]*?)\n?<\/main
 export function page(lesson, { lang = 'en', dir = '.' } = {}) {
   const body = lesson
     .replace(/(<div class="scroll">\s*)?<table\b[\s\S]*?<\/table>/gi, (t, wrapped) => wrapped ? t : `<div class="scroll">${t}</div>`)
+    .replace(/<figure\b[\s\S]*?<\/figure>/gi, f => f.replace(/(<div class="stage">\s*)?(?:<svg\b[\s\S]*?<\/svg>|<img\b[^>]*>)/gi, (t, wrapped) => wrapped ? t : `<div class="stage">${t}</div>`))
     .replace(/(<img\b[^>]*\ssrc=")(?!data:)([^"]+)"/gi, (_, a, src) => {
       const type = TYPES[path.extname(src).slice(1).toLowerCase()]; if (!type) throw new Error(`${src} is not a picture type this page can hold`);
       return `${a}data:${type};base64,${fs.readFileSync(path.resolve(dir, src)).toString('base64')}"`;
