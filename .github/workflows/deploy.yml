@@ -1,0 +1,94 @@
+# Checks and builds the website, then ships it to the VM. See deploy-guide.md.
+# Needs one secret in the `production` environment: DEPLOY_SSH_KEY, the deploy user's private key.
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+    paths: ['website/**', '.github/workflows/deploy.yml']
+  pull_request:
+    paths: ['website/**', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SITE_URL: https://wowskills.visualdsa.site
+
+jobs:
+  # Runs for pull requests too. It never sees the SSH key.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: website/dist
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://wowskills.visualdsa.site
+    # One deploy at a time. A new one waits for the running one to finish.
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    env:
+      DEPLOY_HOST: 169.58.172.145
+      # The VM's public host key, so the runner refuses to talk to any other machine.
+      DEPLOY_KNOWN_HOSTS: 169.58.172.145 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOw/vZsxr7hPe8cW8W+Gn+KbZbGo1jBaMfmgJtsxhCJV
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+
+      - name: Set up SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key)
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host vm
+            HostName $DEPLOY_HOST
+            User deploy
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            BatchMode yes
+          EOF
+
+      # New files are swapped in at the end, and files no longer in the site are then removed.
+      - name: Upload the site
+        run: |
+          test -f dist/index.html
+          rsync -az --delay-updates --delete-after dist/ vm:/var/www/wowskills/
+
+      - name: Smoke test
+        run: |
+          for path in / /skills/art-forge/ /favicon.svg; do
+            curl -fsS -o /dev/null --retry 3 --retry-delay 2 --retry-all-errors "$SITE_URL$path"
+            echo "ok $path"
+          done
